@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50%' y='52%' dominant-baseline='central' text-anchor='middle' fill='%23000000' font-family='system-ui, -apple-system, sans-serif' font-size='38' font-weight='900' letter-spacing='-1'>SCCC</text></svg>">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--
+  Created by: Claude Fontaine (claude@wa99.com)
+  Version: 1.1.1
+  License: MIT License (Open Source)
+
+MIT License
+
+Copyright (c) [2026] [Claude B Fontaine <claudethecoach@gmail.com>]
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+
+  <title>Chess Club Weekly Manager V1.1.1</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#f0fdf4',
+                100: '#dcfce7',
+                500: '#22c55e',
+                600: '#16a34a',
+                700: '#15803d',
+                900: '#14532d',
+              },
+              board: {
+                dark: '#769656',
+                light: '#eeeed2',
+                slate: '#1e293b'
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar for sleek UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.05);
+    }
+    .dark ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+    .chess-pattern {
+      background-image: radial-gradient(rgba(100, 116, 139, 0.15) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+
+    /* Custom Logo Fix: Prevents clipping/overflow issues */
+    .custom-logo {
+      height: 48px;
+      max-height: 48px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-full flex flex-col font-sans transition-colors duration-200">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30 shadow-sm overflow-visible">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-3 min-h-[64px]">
+        
+        <!-- Logo & Title -->
+        <div class="flex items-center space-x-3">
+          <img src="mylogo.jpg" alt="St. Catharines Chess Club Logo" class="custom-logo" onerror="this.onerror=null; this.src='https://placehold.co/96x96/1e293b/ffffff?text=SCCC';">
+          <div>
+            <h1 class="text-lg font-bold leading-tight text-slate-900 dark:text-white flex items-center gap-2">
+              <span>St. Catharines Chess Club</span>
+              <span class="text-xs bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-semibold px-2 py-0.5 rounded-full border border-amber-300 dark:border-amber-700">KOTH</span>
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-none">Weekly Pairing & Leaderboard Engine V1.1.1 CBF</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs & Utility Controls -->
+        <div class="flex items-center space-x-2 sm:space-x-4">
+          <nav class="flex space-x-1 sm:space-x-2 bg-slate-100 dark:bg-slate-700/60 p-1 rounded-xl text-sm font-medium">
+            <button type="button" id="nav-roster" onclick="switchTab('roster')" class="px-3 py-1.5 rounded-lg flex items-center space-x-2 transition-all bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-xs">
+              <i class="fa-solid fa-users text-sm"></i>
+              <span class="hidden sm:inline">Roster</span>
+              <span id="badge-roster-count" class="ml-1 px-1.5 py-0.2 bg-slate-200 dark:bg-slate-600 text-xs rounded-full">0</span>
+            </button>
+
+            <button type="button" id="nav-pairings" onclick="switchTab('pairings')" class="px-3 py-1.5 rounded-lg flex items-center space-x-2 transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+              <i class="fa-solid fa-chess-board text-sm"></i>
+              <span class="hidden sm:inline">Weekly Pairings</span>
+            </button>
+
+            <button type="button" id="nav-koth" onclick="switchTab('koth')" class="px-3 py-1.5 rounded-lg flex items-center space-x-2 transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+              <i class="fa-solid fa-crown text-amber-500 text-sm"></i>
+              <span class="hidden sm:inline">King of the Hill</span>
+            </button>
+          </nav>
+
+          <!-- Theme Toggle -->
+          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 focus:outline-none transition-colors" title="Toggle Dark/Light Mode">
+            <i id="theme-toggle-dark-icon" class="hidden fa-solid fa-moon"></i>
+            <i id="theme-toggle-light-icon" class="hidden fa-solid fa-sun text-amber-400"></i>
+          </button>
+
+          <!-- Backup / Data Settings Modal Trigger -->
+          <button type="button" id="btn-open-data-modal" onclick="openModal('data-modal')" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 focus:outline-none transition-colors cursor-pointer" title="Export/Import Data">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Bar -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full chess-pattern">
+
+    <!-- TAB 1: PLAYER ROSTER & CHECK-IN -->
+    <section id="tab-roster" class="space-y-6">
+      <!-- Player Add Header Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Manual / API Add Form Card -->
+        <div class="lg:col-span-1 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5">
+          <h2 class="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-emerald-500"></i> Register New Player
+          </h2>
+
+          <form id="add-player-form" onsubmit="handleAddPlayer(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Player Full Name</label>
+              <input type="text" id="input-player-name" required placeholder="e.g. Magnus Carlsen" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+
+            <div class="space-y-3 pt-1">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rating Mode</label>
+                <div class="flex text-xs rounded-lg bg-slate-100 dark:bg-slate-700 p-0.5">
+                  <button type="button" id="btn-mode-manual" onclick="setRatingFetchMode('manual')" class="px-2.5 py-1 rounded-md font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-600 shadow-xs">Manual</button>
+                  <button type="button" id="btn-mode-api" onclick="setRatingFetchMode('api')" class="px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400">Fetch Online API</button>
+                </div>
+              </div>
+
+              <!-- Manual Rating Field -->
+              <div id="field-manual-elo">
+                <input type="number" id="input-player-elo" min="100" max="3200" value="1200" placeholder="1200" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <p class="text-xs text-slate-400 mt-1">Starting default rating is 1200 Elo.</p>
+              </div>
+
+              <!-- Online Platform Username Field -->
+              <div id="field-api" class="hidden space-y-2">
+                <div class="flex gap-2">
+                  <select id="select-online-platform" class="text-xs px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500">
+                    <option value="chesscom">Chess.com</option>
+                    <option value="lichess">Lichess.org</option>
+                  </select>
+                  
+                  <div class="relative flex-1">
+                    <input type="text" id="input-online-username" placeholder="Username" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <label class="text-xs text-slate-500 dark:text-slate-400">Preferred Rating:</label>
+                  <select id="select-online-timecontrol" class="text-xs px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+                    <option value="rapid">Rapid</option>
+                    <option value="blitz">Blitz</option>
+                    <option value="bullet">Bullet</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-submit-player" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i> Add to Roster
+            </button>
+          </form>
+        </div>
+
+        <!-- Roster Controls & Stats Summary -->
+        <div class="lg:col-span-2 space-y-4 flex flex-col">
+          <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-id-card text-amber-500"></i> Club Roster & Attendance
+                  </h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Check in players present for today's weekly club session.</p>
+                </div>
+
+                <!-- Check-in Action Controls -->
+                <div class="flex items-center space-x-2 w-full sm:w-auto">
+                  <button type="button" onclick="selectAllAttendance(true)" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg transition-colors">
+                    Check All In
+                  </button>
+                  <button type="button" onclick="selectAllAttendance(false)" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg transition-colors">
+                    Clear All
+                  </button>
+                </div>
+              </div>
+
+              <!-- Search Bar -->
+              <div class="relative mb-4">
+                <i class="fa-solid fa-search absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                <input type="text" id="input-roster-search" oninput="renderRosterTable()" placeholder="Search players by name or handle..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+              </div>
+            </div>
+
+            <!-- Roster Stats Overview -->
+            <div class="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-700/50">
+              <div class="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl text-center">
+                <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Total Registered</span>
+                <span id="stat-total-roster" class="text-lg font-bold text-slate-800 dark:text-slate-100">0</span>
+              </div>
+              <div class="bg-emerald-50 dark:bg-emerald-950/30 p-3 rounded-xl text-center border border-emerald-100 dark:border-emerald-900/30">
+                <span class="block text-xs text-emerald-600 dark:text-emerald-400 font-medium">Checked In</span>
+                <span id="stat-checked-in" class="text-lg font-bold text-emerald-700 dark:text-emerald-300">0</span>
+              </div>
+              <div class="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl text-center border border-amber-100 dark:border-amber-900/30">
+                <span class="block text-xs text-amber-600 dark:text-amber-400 font-medium">Avg Elo</span>
+                <span id="stat-avg-elo" class="text-lg font-bold text-amber-700 dark:text-amber-300">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roster Table Display -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                <th class="py-3.5 px-4 text-center w-16">Active</th>
+                <th class="py-3.5 px-4">Player Name</th>
+                <th class="py-3.5 px-4 text-center">Current Elo</th>
+                <th class="py-3.5 px-4 text-center">Online handle</th>
+                <th class="py-3.5 px-4 text-center">Club Record (W/D/L)</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="roster-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/50 text-sm">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+        <div id="roster-empty-state" class="hidden py-12 text-center text-slate-400 dark:text-slate-500">
+          <i class="fa-solid fa-users-slash text-4xl mb-3"></i>
+          <p class="text-base font-medium">No players found in active roster.</p>
+          <p class="text-xs">Add your first player above to get started!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WEEKLY PAIRINGS & MATCHES -->
+    <section id="tab-pairings" class="hidden space-y-6">
+      
+      <!-- Pairing Controls Bar -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center space-x-3">
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Round <span id="current-round-num">1</span> Matches</h2>
+            <span id="round-status-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">Ready</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Swiss/Elo proximity pairing engine logic for checked-in roster players.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="generatePairings()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-diagram-project"></i> Generate Swiss Pairings
+          </button>
+          
+          <button type="button" onclick="openManualPairingModal()" class="px-3.5 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium text-sm rounded-xl transition-all flex items-center gap-2">
+            <i class="fa-solid fa-sliders"></i> Manual Pair
+          </button>
+
+          <button type="button" onclick="finalizeRoundResults()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-check"></i> Complete & Update Ratings
+          </button>
+        </div>
+      </div>
+
+      <!-- Pairing Match List Table -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div id="pairings-container" class="divide-y divide-slate-100 dark:divide-slate-700/60">
+          <!-- Dynamically populated match pairings -->
+        </div>
+
+        <div id="pairings-empty-state" class="py-16 text-center text-slate-400 dark:text-slate-500">
+          <i class="fa-solid fa-chess-board text-5xl mb-3 opacity-60"></i>
+          <p class="text-base font-semibold text-slate-700 dark:text-slate-300">No active round in progress</p>
+          <p class="text-xs mt-1">Check-in players in Roster tab and click "Generate Swiss Pairings" to start!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KING OF THE HILL STANDINGS -->
+    <section id="tab-koth" class="hidden space-y-6">
+      
+      <!-- Top King Banner -->
+      <div id="koth-crown-banner" class="relative overflow-hidden bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white rounded-2xl p-6 shadow-md border border-amber-400/30">
+        <div class="absolute -right-4 -bottom-6 opacity-20 pointer-events-none text-9xl">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="flex items-center space-x-4">
+            <div class="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-amber-200 text-3xl shadow-inner border border-white/20">
+              <i class="fa-solid fa-crown"></i>
+            </div>
+            <div>
+              <span class="text-xs uppercase font-extrabold tracking-wider text-amber-200">Reigning King of the Hill</span>
+              <h2 id="koth-king-name" class="text-2xl sm:text-3xl font-black text-white">No King Crowned Yet</h2>
+              <p id="koth-king-stats" class="text-xs text-amber-100/90 mt-0.5">Win matches in weekly pairings to conquer the hill!</p>
+            </div>
+          </div>
+
+          <div class="bg-black/20 backdrop-blur-md rounded-xl p-3 border border-white/10 flex items-center space-x-4 text-center">
+            <div>
+              <span class="block text-xs text-amber-200 font-medium">Hill Elo</span>
+              <span id="koth-king-elo" class="text-lg font-bold text-white">-</span>
+            </div>
+            <div class="w-px h-8 bg-white/20"></div>
+            <div>
+              <span class="block text-xs text-amber-200 font-medium">Win Streak</span>
+              <span id="koth-king-streak" class="text-lg font-bold text-amber-300">0 🔥</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOTH Standings Table -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-amber-500"></i> Overall Ladder Standings
+          </h3>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Sorted by Dynamic Club Rating</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                <th class="py-3 px-4 text-center w-16">Rank</th>
+                <th class="py-3 px-4">Player</th>
+                <th class="py-3 px-4 text-center">Club Elo</th>
+                <th class="py-3 px-4 text-center">Streak</th>
+                <th class="py-3 px-4 text-center">Played</th>
+                <th class="py-3 px-4 text-center">Win %</th>
+                <th class="py-3 px-4 text-center">W / D / L</th>
+              </tr>
+            </thead>
+            <tbody id="koth-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/50 text-sm">
+              <!-- Dynamically populated rankings -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: Edit Player Modal -->
+  <div id="modal-edit-player" style="display: none;" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Edit Player Profile</h3>
+      
+      <input type="hidden" id="edit-player-id">
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Player Name</label>
+          <input type="text" id="edit-player-name" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Club Elo Rating</label>
+          <input type="number" id="edit-player-elo" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Online Platform</label>
+          <select id="edit-player-platform" class="w-full px-3.5 py-2 mb-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <option value="chesscom">Chess.com</option>
+            <option value="lichess">Lichess.org</option>
+          </select>
+
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Online Username</label>
+          <input type="text" id="edit-player-username" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end space-x-2 mt-6">
+        <button type="button" onclick="closeModal('modal-edit-player')" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl">Cancel</button>
+        <button type="button" onclick="saveEditPlayer()" class="px-4 py-2 text-sm bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Manual Pairing Modal -->
+  <div id="modal-manual-pair" style="display: none;"
