@@ -1,45 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
-
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50%' y='52%' dominant-baseline='central' text-anchor='middle' fill='%23000000' font-family='system-ui, -apple-system, sans-serif' font-size='38' font-weight='900' letter-spacing='-1'>SCCC</text></svg>">
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!--
   Created by: Claude Fontaine (claude@wa99.com)
-  Version: 1.1.1
+  Version: 1.2.0 (Bilingual EN/FR)
   License: MIT License (Open Source)
 
-MIT License
-
-Copyright (c) [2026] [Claude B Fontaine <claudethecoach@gmail.com>]
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+  Copyright (c) 2026 Claude B Fontaine <claudethecoach@gmail.com>
 -->
-
-  <title>Chess Club Weekly Manager V1.1.1</title>
-  <!-- Tailwind CSS CDN -->
+  <title>Chess Club Weekly Manager V1.2</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Google Fonts: Inter -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <script>
@@ -73,30 +47,15 @@ SOFTWARE.
   </script>
 
   <style>
-    /* Custom Scrollbar for sleek UI */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(0, 0, 0, 0.05);
-    }
-    .dark ::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.05);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.4);
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(100, 116, 139, 0.6);
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); }
+    .dark ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
     .chess-pattern {
       background-image: radial-gradient(rgba(100, 116, 139, 0.15) 1px, transparent 0);
       background-size: 16px 16px;
     }
-
-    /* Custom Logo Fix: Prevents clipping/overflow issues */
     .custom-logo {
       height: 48px;
       max-height: 48px;
@@ -113,42 +72,48 @@ SOFTWARE.
   <!-- Top Navigation Header -->
   <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30 shadow-sm overflow-visible">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between py-3 min-h-[64px]">
+      <div class="flex items-center justify-between py-3 min-h-[64px] gap-2">
         
         <!-- Logo & Title -->
         <div class="flex items-center space-x-3">
           <img src="mylogo.jpg" alt="St. Catharines Chess Club Logo" class="custom-logo" onerror="this.onerror=null; this.src='https://placehold.co/96x96/1e293b/ffffff?text=SCCC';">
           <div>
-            <h1 class="text-lg font-bold leading-tight text-slate-900 dark:text-white flex items-center gap-2">
-              <span>St. Catharines Chess Club</span>
+            <h1 class="text-base sm:text-lg font-bold leading-tight text-slate-900 dark:text-white flex items-center gap-2">
+              <span data-i18n="clubName">St. Catharines Chess Club</span>
               <span class="text-xs bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-semibold px-2 py-0.5 rounded-full border border-amber-300 dark:border-amber-700">KOTH</span>
             </h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-none">Weekly Pairing & Leaderboard Engine V1.1.1 CBF</p>
+            <p data-i18n="clubSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-none hidden sm:block">Weekly Pairing & Leaderboard Engine V1.2 CBF</p>
           </div>
         </div>
 
         <!-- Navigation Tabs & Utility Controls -->
-        <div class="flex items-center space-x-2 sm:space-x-4">
-          <nav class="flex space-x-1 sm:space-x-2 bg-slate-100 dark:bg-slate-700/60 p-1 rounded-xl text-sm font-medium">
-            <button type="button" id="nav-roster" onclick="switchTab('roster')" class="px-3 py-1.5 rounded-lg flex items-center space-x-2 transition-all bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-xs">
+        <div class="flex items-center space-x-1.5 sm:space-x-3">
+          <nav class="flex space-x-1 bg-slate-100 dark:bg-slate-700/60 p-1 rounded-xl text-sm font-medium">
+            <button type="button" id="nav-roster" onclick="switchTab('roster')" class="px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-xs">
               <i class="fa-solid fa-users text-sm"></i>
-              <span class="hidden sm:inline">Roster</span>
+              <span data-i18n="tabRoster" class="hidden md:inline">Roster</span>
               <span id="badge-roster-count" class="ml-1 px-1.5 py-0.2 bg-slate-200 dark:bg-slate-600 text-xs rounded-full">0</span>
             </button>
 
-            <button type="button" id="nav-pairings" onclick="switchTab('pairings')" class="px-3 py-1.5 rounded-lg flex items-center space-x-2 transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            <button type="button" id="nav-pairings" onclick="switchTab('pairings')" class="px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
               <i class="fa-solid fa-chess-board text-sm"></i>
-              <span class="hidden sm:inline">Weekly Pairings</span>
+              <span data-i18n="tabPairings" class="hidden md:inline">Weekly Pairings</span>
             </button>
 
-            <button type="button" id="nav-koth" onclick="switchTab('koth')" class="px-3 py-1.5 rounded-lg flex items-center space-x-2 transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            <button type="button" id="nav-koth" onclick="switchTab('koth')" class="px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
               <i class="fa-solid fa-crown text-amber-500 text-sm"></i>
-              <span class="hidden sm:inline">King of the Hill</span>
+              <span data-i18n="tabKoth" class="hidden md:inline">King of the Hill</span>
             </button>
           </nav>
 
+          <!-- Language Toggle (EN / FR) -->
+          <button type="button" id="btn-lang-toggle" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500 transition-colors flex items-center gap-1 cursor-pointer" title="Switch Language / Changer de langue">
+            <span id="lang-flag">🇫🇷</span>
+            <span id="lang-label">FR</span>
+          </button>
+
           <!-- Theme Toggle -->
-          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 focus:outline-none transition-colors" title="Toggle Dark/Light Mode">
+          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 focus:outline-none transition-colors cursor-pointer" title="Toggle Dark/Light Mode">
             <i id="theme-toggle-dark-icon" class="hidden fa-solid fa-moon"></i>
             <i id="theme-toggle-light-icon" class="hidden fa-solid fa-sun text-amber-400"></i>
           </button>
@@ -170,34 +135,34 @@ SOFTWARE.
 
     <!-- TAB 1: PLAYER ROSTER & CHECK-IN -->
     <section id="tab-roster" class="space-y-6">
-      <!-- Player Add Header Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         <!-- Manual / API Add Form Card -->
         <div class="lg:col-span-1 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5">
           <h2 class="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-            <i class="fa-solid fa-user-plus text-emerald-500"></i> Register New Player
+            <i class="fa-solid fa-user-plus text-emerald-500"></i>
+            <span data-i18n="registerPlayer">Register New Player</span>
           </h2>
 
           <form id="add-player-form" onsubmit="handleAddPlayer(event)" class="space-y-4">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Player Full Name</label>
-              <input type="text" id="input-player-name" required placeholder="e.g. Magnus Carlsen" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <label data-i18n="playerFullName" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Player Full Name</label>
+              <input type="text" id="input-player-name" required data-i18n-placeholder="placeholderName" placeholder="e.g. Magnus Carlsen" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             </div>
 
             <div class="space-y-3 pt-1">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rating Mode</label>
+                <label data-i18n="ratingMode" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rating Mode</label>
                 <div class="flex text-xs rounded-lg bg-slate-100 dark:bg-slate-700 p-0.5">
-                  <button type="button" id="btn-mode-manual" onclick="setRatingFetchMode('manual')" class="px-2.5 py-1 rounded-md font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-600 shadow-xs">Manual</button>
-                  <button type="button" id="btn-mode-api" onclick="setRatingFetchMode('api')" class="px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400">Fetch Online API</button>
+                  <button type="button" id="btn-mode-manual" data-i18n="modeManual" onclick="setRatingFetchMode('manual')" class="px-2.5 py-1 rounded-md font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-600 shadow-xs">Manual</button>
+                  <button type="button" id="btn-mode-api" data-i18n="modeApi" onclick="setRatingFetchMode('api')" class="px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400">Fetch Online API</button>
                 </div>
               </div>
 
               <!-- Manual Rating Field -->
               <div id="field-manual-elo">
                 <input type="number" id="input-player-elo" min="100" max="3200" value="1200" placeholder="1200" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                <p class="text-xs text-slate-400 mt-1">Starting default rating is 1200 Elo.</p>
+                <p data-i18n="defaultEloHint" class="text-xs text-slate-400 mt-1">Starting default rating is 1200 Elo.</p>
               </div>
 
               <!-- Online Platform Username Field -->
@@ -209,23 +174,24 @@ SOFTWARE.
                   </select>
                   
                   <div class="relative flex-1">
-                    <input type="text" id="input-online-username" placeholder="Username" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <input type="text" id="input-online-username" data-i18n-placeholder="placeholderUsername" placeholder="Username" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                   </div>
                 </div>
 
                 <div class="flex items-center gap-2 pt-1">
-                  <label class="text-xs text-slate-500 dark:text-slate-400">Preferred Rating:</label>
+                  <label data-i18n="preferredRating" class="text-xs text-slate-500 dark:text-slate-400">Preferred Rating:</label>
                   <select id="select-online-timecontrol" class="text-xs px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
-                    <option value="rapid">Rapid</option>
-                    <option value="blitz">Blitz</option>
-                    <option value="bullet">Bullet</option>
+                    <option value="rapid" data-i18n="tcRapid">Rapid</option>
+                    <option value="blitz" data-i18n="tcBlitz">Blitz</option>
+                    <option value="bullet" data-i18n="tcBullet">Bullet</option>
                   </select>
                 </div>
               </div>
             </div>
 
-            <button type="submit" id="btn-submit-player" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-2">
-              <i class="fa-solid fa-plus"></i> Add to Roster
+            <button type="submit" id="btn-submit-player" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-plus"></i>
+              <span data-i18n="addToRoster">Add to Roster</span>
             </button>
           </form>
         </div>
@@ -237,17 +203,18 @@ SOFTWARE.
               <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
                 <div>
                   <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <i class="fa-solid fa-id-card text-amber-500"></i> Club Roster & Attendance
+                    <i class="fa-solid fa-id-card text-amber-500"></i>
+                    <span data-i18n="clubRosterTitle">Club Roster & Attendance</span>
                   </h2>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Check in players present for today's weekly club session.</p>
+                  <p data-i18n="clubRosterSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Check in players present for today's weekly club session.</p>
                 </div>
 
                 <!-- Check-in Action Controls -->
                 <div class="flex items-center space-x-2 w-full sm:w-auto">
-                  <button type="button" onclick="selectAllAttendance(true)" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg transition-colors">
+                  <button type="button" data-i18n="checkAllIn" onclick="selectAllAttendance(true)" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg transition-colors cursor-pointer">
                     Check All In
                   </button>
-                  <button type="button" onclick="selectAllAttendance(false)" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg transition-colors">
+                  <button type="button" data-i18n="clearAll" onclick="selectAllAttendance(false)" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg transition-colors cursor-pointer">
                     Clear All
                   </button>
                 </div>
@@ -256,22 +223,22 @@ SOFTWARE.
               <!-- Search Bar -->
               <div class="relative mb-4">
                 <i class="fa-solid fa-search absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                <input type="text" id="input-roster-search" oninput="renderRosterTable()" placeholder="Search players by name or handle..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <input type="text" id="input-roster-search" oninput="renderRosterTable()" data-i18n-placeholder="searchPlayers" placeholder="Search players by name or handle..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
               </div>
             </div>
 
             <!-- Roster Stats Overview -->
             <div class="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-700/50">
               <div class="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl text-center">
-                <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Total Registered</span>
+                <span data-i18n="statRegistered" class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Total Registered</span>
                 <span id="stat-total-roster" class="text-lg font-bold text-slate-800 dark:text-slate-100">0</span>
               </div>
               <div class="bg-emerald-50 dark:bg-emerald-950/30 p-3 rounded-xl text-center border border-emerald-100 dark:border-emerald-900/30">
-                <span class="block text-xs text-emerald-600 dark:text-emerald-400 font-medium">Checked In</span>
+                <span data-i18n="statCheckedIn" class="block text-xs text-emerald-600 dark:text-emerald-400 font-medium">Checked In</span>
                 <span id="stat-checked-in" class="text-lg font-bold text-emerald-700 dark:text-emerald-300">0</span>
               </div>
               <div class="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl text-center border border-amber-100 dark:border-amber-900/30">
-                <span class="block text-xs text-amber-600 dark:text-amber-400 font-medium">Avg Elo</span>
+                <span data-i18n="statAvgElo" class="block text-xs text-amber-600 dark:text-amber-400 font-medium">Avg Elo</span>
                 <span id="stat-avg-elo" class="text-lg font-bold text-amber-700 dark:text-amber-300">-</span>
               </div>
             </div>
@@ -285,65 +252,64 @@ SOFTWARE.
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
-                <th class="py-3.5 px-4 text-center w-16">Active</th>
-                <th class="py-3.5 px-4">Player Name</th>
-                <th class="py-3.5 px-4 text-center">Current Elo</th>
-                <th class="py-3.5 px-4 text-center">Online handle</th>
-                <th class="py-3.5 px-4 text-center">Club Record (W/D/L)</th>
-                <th class="py-3.5 px-4 text-right">Actions</th>
+                <th data-i18n="colActive" class="py-3.5 px-4 text-center w-16">Active</th>
+                <th data-i18n="colPlayerName" class="py-3.5 px-4">Player Name</th>
+                <th data-i18n="colCurrentElo" class="py-3.5 px-4 text-center">Current Elo</th>
+                <th data-i18n="colOnlineHandle" class="py-3.5 px-4 text-center">Online Handle</th>
+                <th data-i18n="colRecord" class="py-3.5 px-4 text-center">Club Record (W/D/L)</th>
+                <th data-i18n="colActions" class="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody id="roster-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/50 text-sm">
-              <!-- Dynamically populated rows -->
-            </tbody>
+            <tbody id="roster-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/50 text-sm"></tbody>
           </table>
         </div>
         <div id="roster-empty-state" class="hidden py-12 text-center text-slate-400 dark:text-slate-500">
           <i class="fa-solid fa-users-slash text-4xl mb-3"></i>
-          <p class="text-base font-medium">No players found in active roster.</p>
-          <p class="text-xs">Add your first player above to get started!</p>
+          <p data-i18n="emptyRosterTitle" class="text-base font-medium">No players found in active roster.</p>
+          <p data-i18n="emptyRosterSub" class="text-xs">Add your first player above to get started!</p>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: WEEKLY PAIRINGS & MATCHES -->
     <section id="tab-pairings" class="hidden space-y-6">
-      
-      <!-- Pairing Controls Bar -->
       <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         <div>
           <div class="flex items-center space-x-3">
-            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Round <span id="current-round-num">1</span> Matches</h2>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">
+              <span data-i18n="roundLabel">Round</span> <span id="current-round-num">1</span> <span data-i18n="matchesLabel">Matches</span>
+            </h2>
             <span id="round-status-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">Ready</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Swiss/Elo proximity pairing engine logic for checked-in roster players.</p>
+          <p data-i18n="pairingSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Swiss/Elo proximity pairing engine logic for checked-in roster players.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="generatePairings()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center gap-2">
-            <i class="fa-solid fa-diagram-project"></i> Generate Swiss Pairings
+          <button type="button" onclick="generatePairings()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span data-i18n="btnGeneratePairings">Generate Swiss Pairings</span>
           </button>
           
-          <button type="button" onclick="openManualPairingModal()" class="px-3.5 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium text-sm rounded-xl transition-all flex items-center gap-2">
-            <i class="fa-solid fa-sliders"></i> Manual Pair
+          <button type="button" onclick="openManualPairingModal()" class="px-3.5 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium text-sm rounded-xl transition-all flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-sliders"></i>
+            <span data-i18n="btnManualPair">Manual Pair</span>
           </button>
 
-          <button type="button" onclick="finalizeRoundResults()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center gap-2">
-            <i class="fa-solid fa-circle-check"></i> Complete & Update Ratings
+          <button type="button" onclick="finalizeRoundResults()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-circle-check"></i>
+            <span data-i18n="btnFinalizeRound">Complete & Update Ratings</span>
           </button>
         </div>
       </div>
 
       <!-- Pairing Match List Table -->
       <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <div id="pairings-container" class="divide-y divide-slate-100 dark:divide-slate-700/60">
-          <!-- Dynamically populated match pairings -->
-        </div>
+        <div id="pairings-container" class="divide-y divide-slate-100 dark:divide-slate-700/60"></div>
 
         <div id="pairings-empty-state" class="py-16 text-center text-slate-400 dark:text-slate-500">
           <i class="fa-solid fa-chess-board text-5xl mb-3 opacity-60"></i>
-          <p class="text-base font-semibold text-slate-700 dark:text-slate-300">No active round in progress</p>
-          <p class="text-xs mt-1">Check-in players in Roster tab and click "Generate Swiss Pairings" to start!</p>
+          <p data-i18n="emptyPairingsTitle" class="text-base font-semibold text-slate-700 dark:text-slate-300">No active round in progress</p>
+          <p data-i18n="emptyPairingsSub" class="text-xs mt-1">Check-in players in Roster tab and click "Generate Swiss Pairings" to start!</p>
         </div>
       </div>
     </section>
@@ -362,7 +328,7 @@ SOFTWARE.
               <i class="fa-solid fa-crown"></i>
             </div>
             <div>
-              <span class="text-xs uppercase font-extrabold tracking-wider text-amber-200">Reigning King of the Hill</span>
+              <span data-i18n="reigningKingLabel" class="text-xs uppercase font-extrabold tracking-wider text-amber-200">Reigning King of the Hill</span>
               <h2 id="koth-king-name" class="text-2xl sm:text-3xl font-black text-white">No King Crowned Yet</h2>
               <p id="koth-king-stats" class="text-xs text-amber-100/90 mt-0.5">Win matches in weekly pairings to conquer the hill!</p>
             </div>
@@ -370,12 +336,12 @@ SOFTWARE.
 
           <div class="bg-black/20 backdrop-blur-md rounded-xl p-3 border border-white/10 flex items-center space-x-4 text-center">
             <div>
-              <span class="block text-xs text-amber-200 font-medium">Hill Elo</span>
+              <span data-i18n="hillEloLabel" class="block text-xs text-amber-200 font-medium">Hill Elo</span>
               <span id="koth-king-elo" class="text-lg font-bold text-white">-</span>
             </div>
             <div class="w-px h-8 bg-white/20"></div>
             <div>
-              <span class="block text-xs text-amber-200 font-medium">Win Streak</span>
+              <span data-i18n="winStreakLabel" class="block text-xs text-amber-200 font-medium">Win Streak</span>
               <span id="koth-king-streak" class="text-lg font-bold text-amber-300">0 🔥</span>
             </div>
           </div>
@@ -386,27 +352,26 @@ SOFTWARE.
       <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
           <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <i class="fa-solid fa-trophy text-amber-500"></i> Overall Ladder Standings
+            <i class="fa-solid fa-trophy text-amber-500"></i>
+            <span data-i18n="ladderTitle">Overall Ladder Standings</span>
           </h3>
-          <span class="text-xs text-slate-500 dark:text-slate-400">Sorted by Dynamic Club Rating</span>
+          <span data-i18n="ladderSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Sorted by Dynamic Club Rating (Ties Allowed)</span>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
-                <th class="py-3 px-4 text-center w-16">Rank</th>
-                <th class="py-3 px-4">Player</th>
-                <th class="py-3 px-4 text-center">Club Elo</th>
-                <th class="py-3 px-4 text-center">Streak</th>
-                <th class="py-3 px-4 text-center">Played</th>
-                <th class="py-3 px-4 text-center">Win %</th>
-                <th class="py-3 px-4 text-center">W / D / L</th>
+                <th data-i18n="colRank" class="py-3 px-4 text-center w-24">Rank</th>
+                <th data-i18n="colPlayer" class="py-3 px-4">Player</th>
+                <th data-i18n="colClubElo" class="py-3 px-4 text-center">Club Elo</th>
+                <th data-i18n="colStreak" class="py-3 px-4 text-center">Streak</th>
+                <th data-i18n="colPlayed" class="py-3 px-4 text-center">Played</th>
+                <th data-i18n="colWinPct" class="py-3 px-4 text-center">Win %</th>
+                <th data-i18n="colWdl" class="py-3 px-4 text-center">W / D / L</th>
               </tr>
             </thead>
-            <tbody id="koth-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/50 text-sm">
-              <!-- Dynamically populated rankings -->
-            </tbody>
+            <tbody id="koth-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/50 text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -415,40 +380,1051 @@ SOFTWARE.
   </main>
 
   <!-- MODAL 1: Edit Player Modal -->
-  <div id="modal-edit-player" style="display: none;" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+  <div id="modal-edit-player" style="display: none;" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700">
-      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Edit Player Profile</h3>
+      <h3 data-i18n="editPlayerTitle" class="text-lg font-bold text-slate-900 dark:text-white mb-4">Edit Player Profile</h3>
       
       <input type="hidden" id="edit-player-id">
       <div class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Player Name</label>
+          <label data-i18n="playerFullName" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Player Name</label>
           <input type="text" id="edit-player-name" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Club Elo Rating</label>
+          <label data-i18n="colClubElo" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Club Elo Rating</label>
           <input type="number" id="edit-player-elo" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Online Platform</label>
+          <label data-i18n="onlinePlatform" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Online Platform</label>
           <select id="edit-player-platform" class="w-full px-3.5 py-2 mb-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
             <option value="chesscom">Chess.com</option>
             <option value="lichess">Lichess.org</option>
           </select>
 
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Online Username</label>
+          <label data-i18n="onlineUsername" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Online Username</label>
           <input type="text" id="edit-player-username" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
         </div>
       </div>
 
       <div class="flex items-center justify-end space-x-2 mt-6">
-        <button type="button" onclick="closeModal('modal-edit-player')" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl">Cancel</button>
-        <button type="button" onclick="saveEditPlayer()" class="px-4 py-2 text-sm bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700">Save Changes</button>
+        <button type="button" data-i18n="cancel" onclick="closeModal('modal-edit-player')" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl cursor-pointer">Cancel</button>
+        <button type="button" data-i18n="saveChanges" onclick="saveEditPlayer()" class="px-4 py-2 text-sm bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 cursor-pointer">Save Changes</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL 2: Manual Pairing Modal -->
-  <div id="modal-manual-pair" style="display: none;"
+  <div id="modal-manual-pair" style="display: none;" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700">
+      <h3 data-i18n="manualPairTitle" class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-chess text-amber-500"></i> Create Manual Match
+      </h3>
+
+      <div class="space-y-4">
+        <div>
+          <label data-i18n="whitePieces" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">White Pieces</label>
+          <select id="manual-white-select" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm"></select>
+        </div>
+
+        <div>
+          <label data-i18n="blackPieces" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Black Pieces (or Bye)</label>
+          <select id="manual-black-select" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm"></select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end space-x-2 mt-6">
+        <button type="button" data-i18n="cancel" onclick="closeModal('modal-manual-pair')" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl cursor-pointer">Cancel</button>
+        <button type="button" data-i18n="addMatch" onclick="addManualMatch()" class="px-4 py-2 text-sm bg-amber-600 text-white font-semibold rounded-xl hover:bg-amber-700 cursor-pointer">Add Match</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Data Backup / Import / Reset Modal -->
+  <div id="data-modal" style="display: none;" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-database text-emerald-500"></i>
+          <span data-i18n="dataSettingsTitle">Club Data & Backup</span>
+        </h3>
+        <button type="button" onclick="closeModal('data-modal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <p data-i18n="dataSettingsDesc" class="text-xs text-slate-500 dark:text-slate-400 mb-5">
+        Export your club roster, Elo ratings, and match history as a JSON backup file, or restore from a previous backup.
+      </p>
+
+      <div class="space-y-3">
+        <button type="button" onclick="exportClubData()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-download"></i>
+          <span data-i18n="btnExportJson">Download Backup (JSON)</span>
+        </button>
+
+        <label class="w-full py-2.5 px-4 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-upload"></i>
+          <span data-i18n="btnImportJson">Upload / Restore Backup (JSON)</span>
+          <input type="file" id="import-file-input" accept=".json" onchange="importClubData(event)" class="hidden">
+        </label>
+
+        <hr class="border-slate-200 dark:border-slate-700 my-2">
+
+        <button type="button" onclick="loadSampleData()" class="w-full py-2 px-4 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span data-i18n="btnLoadSample">Load Sample Players</span>
+        </button>
+
+        <button type="button" onclick="resetAllData()" class="w-full py-2 px-4 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/50 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-trash-can"></i>
+          <span data-i18n="btnResetAll">Reset All Club Data</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (ENGLISH / FRENCH)
+    // =========================================================================
+    const I18N = {
+      en: {
+        langFlag: "🇫🇷",
+        langLabel: "FR",
+        clubName: "St. Catharines Chess Club",
+        clubSubtitle: "Weekly Pairing & Leaderboard Engine V1.2 CBF",
+        tabRoster: "Roster",
+        tabPairings: "Weekly Pairings",
+        tabKoth: "King of the Hill",
+        registerPlayer: "Register New Player",
+        playerFullName: "Player Full Name",
+        placeholderName: "e.g. Magnus Carlsen",
+        ratingMode: "Rating Mode",
+        modeManual: "Manual",
+        modeApi: "Fetch Online API",
+        defaultEloHint: "Starting default rating is 1200 Elo.",
+        placeholderUsername: "Username",
+        preferredRating: "Preferred Rating:",
+        tcRapid: "Rapid",
+        tcBlitz: "Blitz",
+        tcBullet: "Bullet",
+        addToRoster: "Add to Roster",
+        clubRosterTitle: "Club Roster & Attendance",
+        clubRosterSubtitle: "Check in players present for today's weekly club session.",
+        checkAllIn: "Check All In",
+        clearAll: "Clear All",
+        searchPlayers: "Search players by name or handle...",
+        statRegistered: "Total Registered",
+        statCheckedIn: "Checked In",
+        statAvgElo: "Avg Elo",
+        colActive: "Active",
+        colPlayerName: "Player Name",
+        colCurrentElo: "Current Elo",
+        colOnlineHandle: "Online Handle",
+        colRecord: "Club Record (W/D/L)",
+        colActions: "Actions",
+        emptyRosterTitle: "No players found in active roster.",
+        emptyRosterSub: "Add your first player above to get started!",
+        roundLabel: "Round",
+        matchesLabel: "Matches",
+        statusReady: "Ready",
+        statusInProgress: "In Progress",
+        pairingSubtitle: "Swiss/Elo proximity pairing engine logic for checked-in roster players.",
+        btnGeneratePairings: "Generate Swiss Pairings",
+        btnManualPair: "Manual Pair",
+        btnFinalizeRound: "Complete & Update Ratings",
+        emptyPairingsTitle: "No active round in progress",
+        emptyPairingsSub: "Check-in players in Roster tab and click \"Generate Swiss Pairings\" to start!",
+        reigningKingLabel: "Reigning King of the Hill",
+        noKingYet: "No King Crowned Yet",
+        noKingSub: "Win matches in weekly pairings to conquer the hill!",
+        hillEloLabel: "Hill Elo",
+        winStreakLabel: "Win Streak",
+        ladderTitle: "Overall Ladder Standings",
+        ladderSubtitle: "Sorted by Dynamic Club Rating (Ties Allowed)",
+        colRank: "Rank",
+        colPlayer: "Player",
+        colClubElo: "Club Elo",
+        colStreak: "Streak",
+        colPlayed: "Played",
+        colWinPct: "Win %",
+        colWdl: "W / D / L",
+        editPlayerTitle: "Edit Player Profile",
+        onlinePlatform: "Online Platform",
+        onlineUsername: "Online Username",
+        cancel: "Cancel",
+        saveChanges: "Save Changes",
+        manualPairTitle: "Create Manual Match",
+        whitePieces: "White Pieces",
+        blackPieces: "Black Pieces (or Bye)",
+        addMatch: "Add Match",
+        dataSettingsTitle: "Club Data & Backup",
+        dataSettingsDesc: "Export your club roster, Elo ratings, and match history as a JSON backup file, or restore from a previous backup.",
+        btnExportJson: "Download Backup (JSON)",
+        btnImportJson: "Upload / Restore Backup (JSON)",
+        btnLoadSample: "Load Sample Players",
+        btnResetAll: "Reset All Club Data",
+        // Dynamic JS strings
+        whiteWin: "1-0 White",
+        draw: "½-½ Draw",
+        blackWin: "0-1 Black",
+        byeAutoWin: "BYE (Automatic +1 Win)",
+        boardLabel: "Board",
+        needTwoPlayers: "Check in at least 2 players in the Roster tab first!",
+        pairingsGenerated: "Pairings generated!",
+        selectAllResults: "Please select a result for every match before completing the round.",
+        roundCompleted: "Round completed! Ratings and standings updated.",
+        playerAdded: "added to roster!",
+        playerUpdated: "Player profile updated.",
+        playerDeleted: "Player removed.",
+        confirmDelete: "Remove this player from the club roster?",
+        confirmReset: "Are you sure you want to delete ALL players, pairings, and standings?",
+        dataExported: "Backup downloaded!",
+        dataImported: "Backup restored successfully!",
+        invalidJson: "Invalid backup file.",
+        apiFetching: "Fetching rating...",
+        apiNotFound: "User not found online, using 1200 Elo.",
+        coKings: "Co-Kings (Tied)",
+        exAequo: "Ex æquo"
+      },
+      fr: {
+        langFlag: "🇬🇧",
+        langLabel: "EN",
+        clubName: "Club d'Échecs St. Catharines",
+        clubSubtitle: "Appariements Hebdomadaires & Classement V1.2 CBF",
+        tabRoster: "Joueurs",
+        tabPairings: "Appariements",
+        tabKoth: "Roi de la Colline",
+        registerPlayer: "Inscrire un Joueur",
+        playerFullName: "Nom Complet du Joueur",
+        placeholderName: "ex. Magnus Carlsen",
+        ratingMode: "Mode de Cote",
+        modeManual: "Manuel",
+        modeApi: "API en Ligne",
+        defaultEloHint: "La cote de départ par défaut est 1200 Elo.",
+        placeholderUsername: "Nom d'utilisateur",
+        preferredRating: "Cadence préférée :",
+        tcRapid: "Rapide",
+        tcBlitz: "Blitz",
+        tcBullet: "Bullet",
+        addToRoster: "Ajouter à la Liste",
+        clubRosterTitle: "Liste du Club & Présences",
+        clubRosterSubtitle: "Cochez les joueurs présents pour la séance d'aujourd'hui.",
+        checkAllIn: "Tout Cocher",
+        clearAll: "Tout Décocher",
+        searchPlayers: "Rechercher un joueur par nom ou pseudo...",
+        statRegistered: "Inscrits",
+        statCheckedIn: "Présents",
+        statAvgElo: "Elo Moyen",
+        colActive: "Présent",
+        colPlayerName: "Nom du Joueur",
+        colCurrentElo: "Elo Actuel",
+        colOnlineHandle: "Pseudo en Ligne",
+        colRecord: "Fiche (V/N/D)",
+        colActions: "Actions",
+        emptyRosterTitle: "Aucun joueur dans la liste.",
+        emptyRosterSub: "Ajoutez votre premier joueur ci-dessus pour commencer !",
+        roundLabel: "Ronde",
+        matchesLabel: "Matchs",
+        statusReady: "Prêt",
+        statusInProgress: "En cours",
+        pairingSubtitle: "Système d'appariement Suisse/Elo pour les joueurs présents.",
+        btnGeneratePairings: "Générer Appariements Suisses",
+        btnManualPair: "Appariement Manuel",
+        btnFinalizeRound: "Terminer & Mettre à Jour Elo",
+        emptyPairingsTitle: "Aucune ronde en cours",
+        emptyPairingsSub: "Cochez les joueurs présents dans l'onglet Joueurs et cliquez sur « Générer Appariements Suisses » !",
+        reigningKingLabel: "Roi de la Colline en Titre",
+        noKingYet: "Aucun Roi Couronné",
+        noKingSub: "Remportez des matchs hebdomadaires pour conquérir la colline !",
+        hillEloLabel: "Elo Colline",
+        winStreakLabel: "Série",
+        ladderTitle: "Classement Général",
+        ladderSubtitle: "Trié par Cote Dynamique du Club (Égalités permises)",
+        colRank: "Rang",
+        colPlayer: "Joueur",
+        colClubElo: "Elo Club",
+        colStreak: "Série",
+        colPlayed: "Jouées",
+        colWinPct: "% Victoires",
+        colWdl: "V / N / D",
+        editPlayerTitle: "Modifier le Profil du Joueur",
+        onlinePlatform: "Plateforme en Ligne",
+        onlineUsername: "Nom d'utilisateur",
+        cancel: "Annuler",
+        saveChanges: "Enregistrer",
+        manualPairTitle: "Créer un Match Manuel",
+        whitePieces: "Pièces Blanches",
+        blackPieces: "Pièces Noires (ou Exemption)",
+        addMatch: "Ajouter le Match",
+        dataSettingsTitle: "Données du Club & Sauvegarde",
+        dataSettingsDesc: "Exportez la liste des joueurs, cotes Elo et historiques en fichier JSON, ou restaurez une sauvegarde.",
+        btnExportJson: "Télécharger Sauvegarde (JSON)",
+        btnImportJson: "Importer / Restaurer (JSON)",
+        btnLoadSample: "Charger Joueurs Exemples",
+        btnResetAll: "Réinitialiser Toutes les Données",
+        // Dynamic JS strings
+        whiteWin: "1-0 Blancs",
+        draw: "½-½ Nulle",
+        blackWin: "0-1 Noirs",
+        byeAutoWin: "EXEMPT (+1 Victoire automatique)",
+        boardLabel: "Échiquier",
+        needTwoPlayers: "Cochez au moins 2 joueurs présents dans l'onglet Joueurs !",
+        pairingsGenerated: "Appariements générés !",
+        selectAllResults: "Veuillez sélectionner un résultat pour chaque match avant de terminer.",
+        roundCompleted: "Ronde terminée ! Cotes et classement mis à jour.",
+        playerAdded: "ajouté à la liste !",
+        playerUpdated: "Profil du joueur mis à jour.",
+        playerDeleted: "Joueur supprimé.",
+        confirmDelete: "Supprimer ce joueur de la liste du club ?",
+        confirmReset: "Voulez-vous vraiment supprimer TOUS les joueurs, appariements et classements ?",
+        dataExported: "Sauvegarde téléchargée !",
+        dataImported: "Sauvegarde restaurée avec succès !",
+        invalidJson: "Fichier de sauvegarde invalide.",
+        apiFetching: "Recherche de la cote...",
+        apiNotFound: "Utilisateur introuvable en ligne, cote 1200 appliquée.",
+        coKings: "Co-Rois (Ex æquo)",
+        exAequo: "Ex æquo"
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'sccc_koth_manager_v1';
+    let state = {
+      lang: localStorage.getItem('sccc_lang') || 'en',
+      theme: localStorage.getItem('sccc_theme') || 'light',
+      activeTab: 'roster',
+      ratingMode: 'manual',
+      roundNumber: 1,
+      players: [],
+      pairings: []
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        roundNumber: state.roundNumber,
+        players: state.players,
+        pairings: state.pairings
+      }));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.roundNumber = parsed.roundNumber || 1;
+          state.players = parsed.players || [];
+          state.pairings = parsed.pairings || [];
+        }
+      } catch (e) {
+        console.error('Error loading state:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. LANGUAGE & THEME CONTROLS
+    // =========================================================================
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'fr' : 'en';
+      localStorage.setItem('sccc_lang', state.lang);
+      applyLanguage();
+      renderAll();
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      document.getElementById('lang-flag').textContent = t('langFlag');
+      document.getElementById('lang-label').textContent = t('langLabel');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        el.placeholder = t(key);
+      });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('sccc_theme', state.theme);
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const darkIcon = document.getElementById('theme-toggle-dark-icon');
+      const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        darkIcon.classList.add('hidden');
+        lightIcon.classList.remove('hidden');
+      } else {
+        html.classList.remove('dark');
+        darkIcon.classList.remove('hidden');
+        lightIcon.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 4. TABS, MODALS & TOASTS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['roster', 'pairings', 'koth'].forEach(tab => {
+        const section = document.getElementById(`tab-${tab}`);
+        const navBtn = document.getElementById(`nav-${tab}`);
+        if (tab === tabName) {
+          section.classList.remove('hidden');
+          navBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-xs';
+        } else {
+          section.classList.add('hidden');
+          navBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        }
+      });
+      renderAll();
+    }
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.style.display = 'none';
+        modal.classList.add('hidden');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'warning'
+        ? 'bg-amber-600 text-white'
+        : 'bg-emerald-600 text-white';
+
+      toast.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 5. ROSTER MANAGEMENT & ONLINE RATING API
+    // =========================================================================
+    function setRatingFetchMode(mode) {
+      state.ratingMode = mode;
+      const btnManual = document.getElementById('btn-mode-manual');
+      const btnApi = document.getElementById('btn-mode-api');
+      const fieldManual = document.getElementById('field-manual-elo');
+      const fieldApi = document.getElementById('field-api');
+
+      if (mode === 'manual') {
+        btnManual.className = 'px-2.5 py-1 rounded-md font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-600 shadow-xs';
+        btnApi.className = 'px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400';
+        fieldManual.classList.remove('hidden');
+        fieldApi.classList.add('hidden');
+      } else {
+        btnApi.className = 'px-2.5 py-1 rounded-md font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-600 shadow-xs';
+        btnManual.className = 'px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400';
+        fieldApi.classList.remove('hidden');
+        fieldManual.classList.add('hidden');
+      }
+    }
+
+    async function fetchOnlineRating(platform, username, timeControl) {
+      const cleanUser = username.trim().toLowerCase();
+      if (!cleanUser) return null;
+
+      try {
+        if (platform === 'chesscom') {
+          const res = await fetch(`https://api.chess.com/pub/player/${cleanUser}/stats`);
+          if (!res.ok) return null;
+          const data = await res.json();
+          const key = `chess_${timeControl}`;
+          return data[key]?.last?.rating || null;
+        } else if (platform === 'lichess') {
+          const res = await fetch(`https://lichess.org/api/user/${cleanUser}`);
+          if (!res.ok) return null;
+          const data = await res.json();
+          return data.perfs?.[timeControl]?.rating || null;
+        }
+      } catch (err) {
+        console.warn('Online API error:', err);
+      }
+      return null;
+    }
+
+    async function handleAddPlayer(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('input-player-name');
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      let elo = parseInt(document.getElementById('input-player-elo').value, 10) || 1200;
+      let platform = '';
+      let username = '';
+
+      if (state.ratingMode === 'api') {
+        platform = document.getElementById('select-online-platform').value;
+        username = document.getElementById('input-online-username').value.trim();
+        const tc = document.getElementById('select-online-timecontrol').value;
+
+        if (username) {
+          showToast(t('apiFetching'), 'warning');
+          const fetchedElo = await fetchOnlineRating(platform, username, tc);
+          if (fetchedElo) {
+            elo = fetchedElo;
+          } else {
+            elo = 1200;
+            showToast(t('apiNotFound'), 'warning');
+          }
+        }
+      }
+
+      const newPlayer = {
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        elo,
+        platform,
+        username,
+        active: true,
+        wins: 0,
+        draws: 0,
+        losses: 0,
+        streak: 0
+      };
+
+      state.players.push(newPlayer);
+      saveState();
+      nameInput.value = '';
+      document.getElementById('input-online-username').value = '';
+      showToast(`${name} ${t('playerAdded')}`);
+      renderAll();
+    }
+
+    function togglePlayerAttendance(id) {
+      const player = state.players.find(p => p.id === id);
+      if (player) {
+        player.active = !player.active;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function selectAllAttendance(checked) {
+      state.players.forEach(p => p.active = checked);
+      saveState();
+      renderAll();
+    }
+
+    function openEditPlayer(id) {
+      const player = state.players.find(p => p.id === id);
+      if (!player) return;
+
+      document.getElementById('edit-player-id').value = player.id;
+      document.getElementById('edit-player-name').value = player.name;
+      document.getElementById('edit-player-elo').value = player.elo;
+      document.getElementById('edit-player-platform').value = player.platform || 'chesscom';
+      document.getElementById('edit-player-username').value = player.username || '';
+      openModal('modal-edit-player');
+    }
+
+    function saveEditPlayer() {
+      const id = document.getElementById('edit-player-id').value;
+      const player = state.players.find(p => p.id === id);
+      if (!player) return;
+
+      player.name = document.getElementById('edit-player-name').value.trim() || player.name;
+      player.elo = parseInt(document.getElementById('edit-player-elo').value, 10) || player.elo;
+      player.platform = document.getElementById('edit-player-platform').value;
+      player.username = document.getElementById('edit-player-username').value.trim();
+
+      saveState();
+      closeModal('modal-edit-player');
+      showToast(t('playerUpdated'));
+      renderAll();
+    }
+
+    function deletePlayer(id) {
+      if (!confirm(t('confirmDelete'))) return;
+      state.players = state.players.filter(p => p.id !== id);
+      saveState();
+      showToast(t('playerDeleted'));
+      renderAll();
+    }
+
+    function renderRosterTable() {
+      const tbody = document.getElementById('roster-table-body');
+      const emptyState = document.getElementById('roster-empty-state');
+      const query = document.getElementById('input-roster-search').value.toLowerCase().trim();
+
+      const filtered = state.players.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        (p.username && p.username.toLowerCase().includes(query))
+      );
+
+      // Update stats
+      const checkedIn = state.players.filter(p => p.active);
+      document.getElementById('badge-roster-count').textContent = state.players.length;
+      document.getElementById('stat-total-roster').textContent = state.players.length;
+      document.getElementById('stat-checked-in').textContent = checkedIn.length;
+
+      if (state.players.length > 0) {
+        const avg = Math.round(state.players.reduce((sum, p) => sum + p.elo, 0) / state.players.length);
+        document.getElementById('stat-avg-elo').textContent = avg;
+      } else {
+        document.getElementById('stat-avg-elo').textContent = '-';
+      }
+
+      tbody.innerHTML = '';
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      filtered.forEach(player => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors';
+
+        const handleBadge = player.username
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+               <i class="fa-solid ${player.platform === 'lichess' ? 'fa-horse-head' : 'fa-chess-pawn'} text-emerald-500"></i>
+               ${player.username}
+             </span>`
+          : `<span class="text-slate-400 text-xs">-</span>`;
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 text-center">
+            <input type="checkbox" ${player.active ? 'checked' : ''} onchange="togglePlayerAttendance('${player.id}')" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+          </td>
+          <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${player.name}</td>
+          <td class="py-3 px-4 text-center font-mono font-bold text-amber-600 dark:text-amber-400">${player.elo}</td>
+          <td class="py-3 px-4 text-center">${handleBadge}</td>
+          <td class="py-3 px-4 text-center text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span class="text-emerald-600 dark:text-emerald-400">${player.wins}W</span> /
+            <span class="text-slate-500">${player.draws}D</span> /
+            <span class="text-red-500">${player.losses}L</span>
+          </td>
+          <td class="py-3 px-4 text-right space-x-1">
+            <button type="button" onclick="openEditPlayer('${player.id}')" class="p-1.5 text-slate-400 hover:text-amber-500 rounded-lg transition cursor-pointer" title="Edit">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
+            <button type="button" onclick="deletePlayer('${player.id}')" class="p-1.5 text-slate-400 hover:text-red-500 rounded-lg transition cursor-pointer" title="Delete">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 6. SWISS / ELO PAIRINGS & ELO CALCULATION
+    // =========================================================================
+    function generatePairings() {
+      const activePlayers = state.players
+        .filter(p => p.active)
+        .sort((a, b) => b.elo - a.elo);
+
+      if (activePlayers.length < 2) {
+        showToast(t('needTwoPlayers'), 'error');
+        return;
+      }
+
+      const newPairings = [];
+      for (let i = 0; i < activePlayers.length; i += 2) {
+        const p1 = activePlayers[i];
+        const p2 = activePlayers[i + 1] || null;
+
+        // Alternate colors slightly by board
+        const swapColors = (i / 2) % 2 === 1 && p2 !== null;
+        newPairings.push({
+          id: 'm_' + Date.now() + '_' + i,
+          whiteId: swapColors ? p2.id : p1.id,
+          blackId: p2 ? (swapColors ? p1.id : p2.id) : null,
+          result: p2 ? null : 'bye'
+        });
+      }
+
+      state.pairings = newPairings;
+      saveState();
+      showToast(t('pairingsGenerated'));
+      renderPairings();
+    }
+
+    function openManualPairingModal() {
+      const whiteSelect = document.getElementById('manual-white-select');
+      const blackSelect = document.getElementById('manual-black-select');
+      const sorted = [...state.players].sort((a, b) => a.name.localeCompare(b.name));
+
+      whiteSelect.innerHTML = sorted.map(p => `<option value="${p.id}">${p.name} (${p.elo})</option>`).join('');
+      blackSelect.innerHTML = `<option value="">-- BYE --</option>` +
+        sorted.map(p => `<option value="${p.id}">${p.name} (${p.elo})</option>`).join('');
+
+      openModal('modal-manual-pair');
+    }
+
+    function addManualMatch() {
+      const whiteId = document.getElementById('manual-white-select').value;
+      const blackId = document.getElementById('manual-black-select').value || null;
+      if (!whiteId || whiteId === blackId) return;
+
+      state.pairings.push({
+        id: 'm_' + Date.now(),
+        whiteId,
+        blackId,
+        result: blackId ? null : 'bye'
+      });
+
+      saveState();
+      closeModal('modal-manual-pair');
+      renderPairings();
+    }
+
+    function setMatchResult(matchId, result) {
+      const match = state.pairings.find(m => m.id === matchId);
+      if (match) {
+        match.result = result;
+        saveState();
+        renderPairings();
+      }
+    }
+
+    function calculateEloDelta(ratingA, ratingB, scoreA, kFactor = 24) {
+      const expectedA = 1 / (1 + Math.pow(10, (ratingB - ratingA) / 400));
+      return Math.round(kFactor * (scoreA - expectedA));
+    }
+
+    function finalizeRoundResults() {
+      if (state.pairings.length === 0) return;
+
+      const incomplete = state.pairings.some(m => !m.result);
+      if (incomplete) {
+        showToast(t('selectAllResults'), 'error');
+        return;
+      }
+
+      state.pairings.forEach(match => {
+        const white = state.players.find(p => p.id === match.whiteId);
+        const black = match.blackId ? state.players.find(p => p.id === match.blackId) : null;
+
+        if (!white) return;
+
+        if (match.result === 'bye' || !black) {
+          white.wins += 1;
+          white.streak += 1;
+          white.elo += 8;
+          return;
+        }
+
+        let scoreW = 0.5;
+        if (match.result === '1-0') scoreW = 1;
+        if (match.result === '0-1') scoreW = 0;
+        const scoreB = 1 - scoreW;
+
+        const deltaW = calculateEloDelta(white.elo, black.elo, scoreW);
+        const deltaB = calculateEloDelta(black.elo, white.elo, scoreB);
+
+        white.elo = Math.max(100, white.elo + deltaW);
+        black.elo = Math.max(100, black.elo + deltaB);
+
+        if (scoreW === 1) {
+          white.wins += 1;
+          white.streak += 1;
+          black.losses += 1;
+          black.streak = 0;
+        } else if (scoreW === 0) {
+          black.wins += 1;
+          black.streak += 1;
+          white.losses += 1;
+          white.streak = 0;
+        } else {
+          white.draws += 1;
+          black.draws += 1;
+        }
+      });
+
+      state.roundNumber += 1;
+      state.pairings = [];
+      saveState();
+      showToast(t('roundCompleted'));
+      switchTab('koth');
+    }
+
+    function renderPairings() {
+      document.getElementById('current-round-num').textContent = state.roundNumber;
+      const badge = document.getElementById('round-status-badge');
+      const container = document.getElementById('pairings-container');
+      const emptyState = document.getElementById('pairings-empty-state');
+
+      container.innerHTML = '';
+
+      if (state.pairings.length === 0) {
+        badge.textContent = t('statusReady');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      badge.textContent = t('statusInProgress');
+      emptyState.classList.add('hidden');
+
+      state.pairings.forEach((match, idx) => {
+        const white = state.players.find(p => p.id === match.whiteId);
+        const black = match.blackId ? state.players.find(p => p.id === match.blackId) : null;
+        if (!white) return;
+
+        const row = document.createElement('div');
+        row.className = 'p-4 sm:p-5 flex flex-col lg:flex-row items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-700/20 transition';
+
+        if (!black) {
+          row.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">${t('boardLabel')} ${idx + 1}</span>
+              <span class="font-bold text-slate-900 dark:text-white">${white.name} (${white.elo})</span>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">
+              ${t('byeAutoWin')}
+            </span>
+          `;
+          container.appendChild(row);
+          return;
+        }
+
+        const btnClass = (val) => match.result === val
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+          : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-amber-500';
+
+        row.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-5 w-full lg:w-auto justify-between sm:justify-start">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">
+              ${t('boardLabel')} ${idx + 1}
+            </span>
+
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-sm bg-white border border-slate-400 inline-block shrink-0" title="White"></span>
+              <span class="font-bold text-slate-900 dark:text-white">${white.name}</span>
+              <span class="text-xs font-mono text-slate-500">(${white.elo})</span>
+            </div>
+
+            <span class="text-xs font-extrabold text-amber-500 uppercase">VS</span>
+
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-sm bg-slate-900 border border-slate-500 inline-block shrink-0" title="Black"></span>
+              <span class="font-bold text-slate-900 dark:text-white">${black.name}</span>
+              <span class="text-xs font-mono text-slate-500">(${black.elo})</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="setMatchResult('${match.id}', '1-0')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${btnClass('1-0')}">
+              ${t('whiteWin')}
+            </button>
+            <button type="button" onclick="setMatchResult('${match.id}', '0.5-0.5')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${btnClass('0.5-0.5')}">
+              ${t('draw')}
+            </button>
+            <button type="button" onclick="setMatchResult('${match.id}', '0-1')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${btnClass('0-1')}">
+              ${t('blackWin')}
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 7. KING OF THE HILL STANDINGS (WITH STANDARD COMPETITION RANKING FOR TIES)
+    // =========================================================================
+    function renderKothStandings() {
+      const tbody = document.getElementById('koth-table-body');
+      const kingNameEl = document.getElementById('koth-king-name');
+      const kingStatsEl = document.getElementById('koth-king-stats');
+      const kingEloEl = document.getElementById('koth-king-elo');
+      const kingStreakEl = document.getElementById('koth-king-streak');
+
+      const sorted = [...state.players].sort((a, b) => {
+        if (b.elo !== a.elo) return b.elo - a.elo;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        return a.losses - b.losses;
+      });
+
+      tbody.innerHTML = '';
+
+      if (sorted.length === 0) {
+        kingNameEl.textContent = t('noKingYet');
+        kingStatsEl.textContent = t('noKingSub');
+        kingEloEl.textContent = '-';
+        kingStreakEl.textContent = '0 🔥';
+        return;
+      }
+
+      // Check for tied 1st place (Co-Kings)
+      const topScore = sorted[0].elo;
+      const topKings = sorted.filter(p => p.elo === topScore && p.wins > 0);
+      const leaderGroup = topKings.length > 0 ? topKings : sorted.filter(p => p.elo === topScore);
+
+      if (leaderGroup.length > 1) {
+        kingNameEl.textContent = leaderGroup.map(p => p.name).join(' & ');
+        kingStatsEl.textContent = `${t('coKings')} • ${topScore} Elo`;
+      } else {
+        const king = leaderGroup[0];
+        kingNameEl.textContent = king.name;
+        kingStatsEl.textContent = `${king.wins}W - ${king.draws}D - ${king.losses}L`;
+      }
+      kingEloEl.textContent = leaderGroup[0].elo;
+      kingStreakEl.textContent = `${Math.max(...leaderGroup.map(p => p.streak))} 🔥`;
+
+      // Standard Competition Ranking (1, 1, 3, 4...)
+      let currentRank = 1;
+      sorted.forEach((player, index) => {
+        if (index > 0 && player.elo < sorted[index - 1].elo) {
+          currentRank = index + 1;
+        }
+
+        const isTied =
+          (index > 0 && player.elo === sorted[index - 1].elo) ||
+          (index < sorted.length - 1 && player.elo === sorted[index + 1].elo);
+
+        const played = player.wins + player.draws + player.losses;
+        const winPct = played > 0 ? Math.round((player.wins / played) * 100) : 0;
+
+        let rankDisplay = `#${currentRank}`;
+        if (currentRank === 1) rankDisplay = `👑 #1`;
+        else if (currentRank === 2) rankDisplay = `🥈 #2`;
+        else if (currentRank === 3) rankDisplay = `🥉 #3`;
+
+        if (isTied) {
+          rankDisplay += ` <span class="block text-[10px] font-semibold text-amber-600 dark:text-amber-400">${t('exAequo')}</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = currentRank === 1
+          ? 'bg-amber-50/60 dark:bg-amber-900/20 font-medium'
+          : 'hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors';
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 text-center font-bold text-slate-800 dark:text-slate-100">${rankDisplay}</td>
+          <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${player.name}</td>
+          <td class="py-3 px-4 text-center font-mono font-bold text-amber-600 dark:text-amber-400">${player.elo}</td>
+          <td class="py-3 px-4 text-center text-xs font-bold">${player.streak > 0 ? `${player.streak} 🔥` : '0'}</td>
+          <td class="py-3 px-4 text-center text-slate-600 dark:text-slate-300">${played}</td>
+          <td class="py-3 px-4 text-center text-slate-600 dark:text-slate-300">${winPct}%</td>
+          <td class="py-3 px-4 text-center text-xs font-medium">
+            <span class="text-emerald-600 dark:text-emerald-400">${player.wins}W</span> /
+            <span class="text-slate-500">${player.draws}D</span> /
+            <span class="text-red-500">${player.losses}L</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 8. DATA BACKUP / IMPORT / SAMPLE / RESET
+    // =========================================================================
+    function exportClubData() {
+      const payload = {
+        version: '1.2',
+        exportedAt: new Date().toISOString(),
+        roundNumber: state.roundNumber,
+        players: state.players,
+        pairings: state.pairings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sccc-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t('dataExported'));
+    }
+
+    function importClubData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.players)) throw new Error('Invalid format');
+          state.roundNumber = parsed.roundNumber || 1;
+          state.players = parsed.players;
+          state.pairings = parsed.pairings || [];
+          saveState();
+          closeModal('data-modal');
+          showToast(t('dataImported'));
+          renderAll();
+        } catch (err) {
+          showToast(t('invalidJson'), 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function loadSampleData() {
+      state.players = [
+        { id: 'p1', name: 'Claude Fontaine', elo: 1245, platform: 'chesscom', username: 'cbfontaine', active: true, wins: 4, draws: 1, losses: 1, streak: 2 },
+        { id: 'p2', name: 'Merwyn D.', elo: 1280, platform: 'chesscom', username: 'merwynd', active: true, wins: 5, draws: 0, losses: 1, streak: 3 },
+        { id: 'p3', name: 'Sophie Tremblay', elo: 1210, platform: 'lichess', username: 'sophiet', active: true, wins: 3, draws: 1, losses: 2, streak: 1 },
+        { id: 'p4', name: 'Marc-André Roy', elo: 1185, platform: '', username: '', active: true, wins: 2, draws: 0, losses: 3, streak: 0 }
+      ];
+      state.roundNumber = 1;
+      state.pairings = [];
+      saveState();
+      closeModal('data-modal');
+      renderAll();
+    }
+
+    function resetAllData() {
+      if (!confirm(t('confirmReset'))) return;
+      state.roundNumber = 1;
+      state.players = [];
+      state.pairings = [];
+      saveState();
+      closeModal('data-modal');
+      renderAll();
+    }
+
+    function renderAll() {
+      renderRosterTable();
+      renderPairings();
+      renderKothStandings();
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme();
+      applyLanguage();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
