@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach Claude Game Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        chessDark: '#121316',
+                        chessPanel: '#1e2026',
+                        chessHover: '#2a2d36',
+                        chessAccent: '#4CAF50',
+                        chessAccentHover: '#45a049',
+                        chessGold: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #121316; }
+        ::-webkit-scrollbar-thumb { background: #2a2d36; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4CAF50; }
+        .logo-blend {
+            mix-blend-mode: lighten;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+        }
+    </style>
+</head>
+<body class="bg-chessDark text-gray-200 h-screen flex flex-col md:flex-row overflow-hidden font-sans">
+
+    <!-- Sidebar / Menu -->
+    <aside class="w-full md:w-80 lg:w-96 bg-chessPanel border-r border-gray-800 flex flex-col h-full z-10 shadow-xl">
+        <!-- Logo & Header Section -->
+        <div class="p-6 border-b border-gray-800/80 flex flex-col items-center text-center relative">
+            
+            <!-- Language Toggle Button -->
+            <div class="w-full flex justify-end mb-2">
+                <button id="langToggleBtn" onclick="toggleLanguage()" class="px-2.5 py-1 text-xs font-bold rounded-md bg-chessDark border border-gray-700 hover:border-chessAccent text-gray-300 hover:text-white transition flex items-center gap-1.5 shadow-sm" title="Switch Language / Changer de langue">
+                    <span id="langFlag">🇫🇷</span>
+                    <span id="langLabel">FR</span>
+                </button>
+            </div>
+
+            <div class="relative mb-3 group">
+                <div class="absolute -inset-1 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl blur opacity-25 group-hover:opacity-50 transition duration-300"></div>
+                <div class="relative bg-chessDark/60 p-3 rounded-xl border border-gray-700/50 flex items-center justify-center">
+                    <img src="img/pond.png" alt="Coach Logo" class="h-20 w-auto object-contain logo-blend" onerror="this.onerror=null; this.src='https://placehold.co/180x80/1e2026/4CAF50?text=Coach+Claude';">
+                </div>
+            </div>
+
+            <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                <span id="appTitle">Game Review</span> <br> Coach Claude
+            </h1>
+            <p id="appSubtitle" class="text-xs text-gray-400 mt-2 leading-relaxed">
+                Select a folder and choose an item from the submenu to load its content into the viewer.
+            </p>
+        </div>
+
+        <!-- File List Section -->
+        <div class="flex-1 overflow-y-auto p-4">
+            <div class="flex items-center justify-between mb-3 px-2">
+                <span id="categoriesLabel" class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Categories</span>
+                <span id="gameCount" class="text-xs bg-gray-800 text-chessAccent px-2 py-0.5 rounded-full border border-gray-700">0</span>
+            </div>
+
+            <ul id="fileList" class="space-y-2"></ul>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div id="footerText" class="p-3 border-t border-gray-800 text-center text-xs text-gray-500 bg-chessDark/30">
+            Coach Claude Chess Hub
+        </div>
+    </aside>
+
+    <!-- Main Content Area / Embedded Frame -->
+    <main class="flex-1 flex flex-col h-full bg-chessDark relative">
+        <!-- Frame Toolbar -->
+        <header class="bg-chessPanel/90 backdrop-blur border-b border-gray-800 px-6 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <div class="w-3 h-3 rounded-full bg-chessAccent animate-pulse shrink-0"></div>
+                <div class="truncate">
+                    <span id="activeViewerLabel" class="text-xs text-gray-400 block uppercase tracking-wider font-semibold">Active Viewer</span>
+                    <h2 id="currentTitle" class="text-sm font-medium text-white truncate">No file selected</h2>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="reloadBtn" onclick="reloadFrame()" class="p-2 text-gray-400 hover:text-white hover:bg-chessHover rounded-lg transition text-xs flex items-center gap-1 border border-gray-700/50" title="Reload file">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span id="reloadText" class="hidden sm:inline">Reload</span>
+                </button>
+                <a id="openNewTabBtn" href="#" target="_blank" class="p-2 text-gray-400 hover:text-white hover:bg-chessHover rounded-lg transition text-xs flex items-center gap-1 border border-gray-700/50 pointer-events-none opacity-50" title="Open in new tab">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                    <span id="newTabText" class="hidden sm:inline">New tab</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Viewer Container -->
+        <div class="flex-1 p-4 md:p-6 flex flex-col min-h-0">
+            <div class="w-full h-full rounded-xl overflow-hidden border border-gray-800 bg-chessPanel shadow-2xl relative flex flex-col">
+                
+                <!-- Waiting State / Empty Slot -->
+                <div id="framePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10 bg-chessPanel">
+                    <div class="w-16 h-16 rounded-2xl bg-chessDark/80 border border-gray-700/60 flex items-center justify-center mb-4 text-chessAccent text-2xl shadow-inner">
+                        ♟
+                    </div>
+                    <h3 id="placeholderTitle" class="text-lg font-semibold text-white mb-1">Ready for Analysis</h3>
+                    <p id="placeholderSubtitle" class="text-sm text-gray-400 max-w-sm">
+                        Choose a folder and select a file from the submenu to display its content.
+                    </p>
+                </div>
+
+                <!-- Embedded Game Frame -->
+                <iframe id="gameFrame" class="w-full h-full border-0 relative z-20 hidden" title="Game Content Frame"></iframe>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // =========================================================================
+        // EDIT YOUR FOLDERS AND LINKS HERE
+        // Just copy/paste a block to add a new folder or a new HTML file!
+        // =========================================================================
+        const MENU_DATA = [
+            {
+                folder: { en: "GAMES", fr: "PARTIES" },
+                openByDefault: true, // Set to true if you want this folder expanded on load
+                items: [
+                    { en: "Game 1 - Jobava London", fr: "Partie 1 - Système de Londres Jobava", path: "GAMES/game1.html" },
+                    { en: "Game 2 - Scandinavian Defense", fr: "Partie 2 - Défense Scandinave", path: "GAMES/game2.html" }
+                ]
+            },
+            {
+                folder: { en: "LESSONS", fr: "LEÇONS" },
+                openByDefault: false,
+                items: [
+                    { en: "Lesson 1 - CCTO Calculation", fr: "Leçon 1 - Calcul CCTO", path: "LESSONS/lesson1.html" },
+                    { en: "Jobava London Trainer", fr: "Entraîneur Londres Jobava", path: "LESSONS/jobava-trainer.html" }
+                ]
+            },
+            {
+                folder: { en: "CLUB TOOLS", fr: "OUTILS DU CLUB" },
+                openByDefault: false,
+                items: [
+                    { en: "Chess Club Manager", fr: "Gestionnaire de Club d'Échecs", path: "TOOLS/club-manager.html" }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // INTERFACE TRANSLATIONS
+        // =========================================================================
+        const UI_TEXT = {
+            en: {
+                langFlag: "🇫🇷",
+                langLabel: "FR",
+                appTitle: "Game Review",
+                appSubtitle: "Select a folder and choose an item from the submenu to load its content into the viewer.",
+                categoriesLabel: "Categories",
+                activeViewerLabel: "Active Viewer",
+                noFileSelected: "No file selected",
+                reloadText: "Reload",
+                newTabText: "New tab",
+                placeholderTitle: "Ready for Analysis",
+                placeholderSubtitle: "Choose a folder and select a file from the submenu to display its content."
+            },
+            fr: {
+                langFlag: "🇬🇧",
+                langLabel: "EN",
+                appTitle: "Analyse de Parties",
+                appSubtitle: "Sélectionnez un dossier et choisissez un élément dans le sous-menu pour l'afficher.",
+                categoriesLabel: "Catégories",
+                activeViewerLabel: "Visionneuse Active",
+                noFileSelected: "Aucun fichier sélectionné",
+                reloadText: "Recharger",
+                newTabText: "Nouvel onglet",
+                placeholderTitle: "Prêt pour l'analyse",
+                placeholderSubtitle: "Choisissez un dossier et sélectionnez un fichier dans le sous-menu pour afficher son contenu."
+            }
+        };
+
+        // =========================================================================
+        // APP LOGIC (No need to edit below this line)
+        // =========================================================================
+        let currentLang = localStorage.getItem('coachClaudeLang') || 'en';
+        let currentActivePath = null;
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'fr' : 'en';
+            localStorage.setItem('coachClaudeLang', currentLang);
+            renderApp();
+        }
+
+        function loadGameIntoFrame(item, linkElement) {
+            const frame = document.getElementById('gameFrame');
+            const placeholder = document.getElementById('framePlaceholder');
+            const currentTitle = document.getElementById('currentTitle');
+            const openNewTabBtn = document.getElementById('openNewTabBtn');
+
+            currentActivePath = item.path;
+            frame.src = item.path;
+            frame.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+
+            const label = item[currentLang] || item.en;
+            currentTitle.textContent = `${label} (${item.path})`;
+
+            openNewTabBtn.href = item.path;
+            openNewTabBtn.classList.remove('pointer-events-none', 'opacity-50');
+
+            // Update active styling on links
+            document.querySelectorAll('.menu-file-link').forEach(el => {
+                el.classList.remove('bg-chessAccent', 'text-white', 'border-chessAccent');
+                el.classList.add('bg-chessDark/40', 'text-gray-300', 'border-gray-800/60');
+            });
+            if (linkElement) {
+                linkElement.classList.remove('bg-chessDark/40', 'text-gray-300', 'border-gray-800/60');
+                linkElement.classList.add('bg-chessAccent', 'text-white', 'border-chessAccent');
+            }
+        }
+
+        function reloadFrame() {
+            const frame = document.getElementById('gameFrame');
+            if (frame.src && frame.src !== 'about:blank') {
+                frame.src = frame.src;
+            }
+        }
+
+        function renderApp() {
+            const t = UI_TEXT[currentLang];
+            document.documentElement.lang = currentLang;
+
+            // Update static UI labels
+            document.getElementById('langFlag').textContent = t.langFlag;
+            document.getElementById('langLabel').textContent = t.langLabel;
+            document.getElementById('appTitle').textContent = t.appTitle;
+            document.getElementById('appSubtitle').textContent = t.appSubtitle;
+            document.getElementById('categoriesLabel').textContent = t.categoriesLabel;
+            document.getElementById('activeViewerLabel').textContent = t.activeViewerLabel;
+            document.getElementById('reloadText').textContent = t.reloadText;
+            document.getElementById('newTabText').textContent = t.newTabText;
+            document.getElementById('placeholderTitle').textContent = t.placeholderTitle;
+            document.getElementById('placeholderSubtitle').textContent = t.placeholderSubtitle;
+
+            const listElement = document.getElementById('fileList');
+            const gameCount = document.getElementById('gameCount');
+            listElement.innerHTML = '';
+
+            let indexCounter = 1;
+            let totalFiles = 0;
+            let firstItemToLoad = null;
+
+            MENU_DATA.forEach((group) => {
+                if (!group.items || group.items.length === 0) return;
+                totalFiles += group.items.length;
+
+                const folderLi = document.createElement('li');
+                folderLi.className = 'mb-2';
+
+                const folderName = group.folder[currentLang] || group.folder.en;
+                const isOpen = group.openByDefault;
+
+                // Folder Button
+                const folderBtn = document.createElement('button');
+                folderBtn.className = 'w-full flex items-center justify-between p-3 rounded-lg text-sm bg-chessDark/80 text-white font-semibold border border-gray-800 hover:border-chessAccent transition group';
+                folderBtn.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-chessAccent">📁</span>
+                        <span class="tracking-wider">${folderName}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full">${group.items.length}</span>
+                        <span class="arrow-icon transform transition-transform duration-200 text-xs text-gray-400 group-hover:text-white" style="transform: ${isOpen ? 'rotate(180deg)' : 'rotate(0deg)'}">▼</span>
+                    </div>
+                `;
+
+                // Submenu Container
+                const submenuUl = document.createElement('ul');
+                submenuUl.className = `pl-4 mt-2 space-y-1.5 border-l border-gray-800 ml-3 ${isOpen ? '' : 'hidden'}`;
+
+                group.items.forEach((item) => {
+                    const fileLi = document.createElement('li');
+                    const a = document.createElement('a');
+                    a.href = item.path;
+
+                    const isSelected = currentActivePath === item.path;
+                    a.className = `menu-file-link flex items-center justify-between p-2.5 rounded-lg text-xs border transition cursor-pointer group/file ${
+                        isSelected
+                            ? 'bg-chessAccent text-white border-chessAccent'
+                            : 'bg-chessDark/40 text-gray-300 border-gray-800/60 hover:border-chessAccent hover:text-white'
+                    }`;
+
+                    const itemLabel = item[currentLang] || item.en;
+                    if (isSelected) {
+                        document.getElementById('currentTitle').textContent = `${itemLabel} (${item.path})`;
+                    }
+
+                    a.innerHTML = `
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="${isSelected ? 'text-white' : 'text-gray-500 group-hover/file:text-chessAccent'} font-mono">#${indexCounter++}</span>
+                            <span class="truncate font-medium">${itemLabel}</span>
+                        </div>
+                        <span class="text-xs ${isSelected ? 'text-white' : 'text-gray-500 group-hover/file:text-chessAccent'}">▶</span>
+                    `;
+
+                    a.onclick = (e) => {
+                        e.preventDefault();
+                        group.openByDefault = true; // Keep folder open if language is toggled later
+                        loadGameIntoFrame(item, a);
+                    };
+
+                    fileLi.appendChild(a);
+                    submenuUl.appendChild(fileLi);
+
+                    if (!firstItemToLoad) {
+                        firstItemToLoad = { item, element: a };
+                    }
+                });
+
+                folderBtn.onclick = () => {
+                    const willOpen = submenuUl.classList.contains('hidden');
+                    submenuUl.classList.toggle('hidden', !willOpen);
+                    group.openByDefault = willOpen;
+                    const arrow = folderBtn.querySelector('.arrow-icon');
+                    if (arrow) arrow.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+                };
+
+                folderLi.appendChild(folderBtn);
+                folderLi.appendChild(submenuUl);
+                listElement.appendChild(folderLi);
+            });
+
+            gameCount.textContent = totalFiles;
+
+            if (!currentActivePath) {
+                document.getElementById('currentTitle').textContent = t.noFileSelected;
+                if (firstItemToLoad) {
+                    loadGameIntoFrame(firstItemToLoad.item, firstItemToLoad.element);
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderApp);
+    </script>
+</body>
+</html>
