@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -20,10 +21,10 @@
     };
   </script>
 </head>
-<body class="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 flex flex-col justify-center antialiased relative overflow-x-hidden selection:bg-emerald-500 selection:text-white">
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-center antialiased relative overflow-x-hidden selection:bg-emerald-600 selection:text-white transition-colors duration-200">
 
   <!-- Subtle Chessboard Background Motif -->
-  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden opacity-[0.025] dark:opacity-[0.035] z-0">
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden opacity-[0.03] dark:opacity-[0.04] z-0">
     <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <pattern id="chess-grid" width="80" height="80" patternUnits="userSpaceOnUse">
@@ -38,9 +39,9 @@
   <!-- Embedded Main Content Wrapper -->
   <main class="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
 
-    <!-- Top Bar: Directory Badge + Bilingual Toggle (EN / FR) -->
+    <!-- Top Bar: Directory Badge + Theme & Bilingual Controls -->
     <div class="flex flex-wrap items-center justify-between gap-4 mb-8 sm:mb-10">
-      <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+      <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
         <!-- Knight Icon -->
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M19 22H5v-2h14v2M17.16 8.26A8.94 8.94 0 0 0 15 4.22V2h-3v2.07c-.81.14-1.58.42-2.28.81L7.5 3.5 6 5l1.64 1.64A7.98 7.98 0 0 0 6 11.5c0 2.21.9 4.21 2.36 5.64L7 19h10l-.88-2.2C17.89 15.32 19 13.06 19 10.5c0-.78-.12-1.53-.34-2.24h-1.5zM11 8.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
@@ -48,26 +49,42 @@
         <span data-en="Chess Directory Overview" data-fr="Aperçu du Répertoire d'Échecs">Chess Directory Overview</span>
       </div>
 
-      <!-- Language Switcher -->
-      <div class="flex items-center bg-slate-200/80 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-300/60 dark:border-slate-700/60" role="group" aria-label="Language Switcher">
-        <button id="btn-en" type="button" onclick="setLanguage('en')" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer">
-          EN
+      <div class="flex items-center gap-2.5">
+        <!-- Manual Light / Dark Theme Toggle (Defaults to High-Contrast Light) -->
+        <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle color theme" title="Toggle Light / Dark Theme"
+                class="p-2 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
         </button>
-        <button id="btn-fr" type="button" onclick="setLanguage('fr')" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
-          FR
-        </button>
+
+        <!-- Language Switcher -->
+        <div class="flex items-center bg-slate-200 dark:bg-slate-800 p-1 rounded-xl border border-slate-300 dark:border-slate-700" role="group" aria-label="Language Switcher">
+          <button id="btn-en" type="button" onclick="setLanguage('en')" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer">
+            EN
+          </button>
+          <button id="btn-fr" type="button" onclick="setLanguage('fr')" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+            FR
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- Welcome Header -->
     <header class="max-w-2xl mb-8 sm:mb-10">
-      <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-3 leading-tight"
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-950 dark:text-white mb-3 leading-tight"
           data-en="Welcome to Your Chess Hub"
           data-fr="Bienvenue sur votre Portail d'Échecs">
         Welcome to Your Chess Hub
       </h1>
 
-      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed"
+      <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed"
          data-en="Use the menu on the left to navigate between analysis tools, structured lessons, and tournament management."
          data-fr="Utilisez le menu à gauche pour naviguer entre les outils d'analyse, les leçons structurées et la gestion de tournois.">
         Use the menu on the left to navigate between analysis tools, structured lessons, and tournament management.
@@ -78,21 +95,21 @@
     <section aria-label="Directory Sections" class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
       <!-- Card 1: Chess Tools -->
-      <article class="bg-white/85 dark:bg-slate-900/85 backdrop-blur-sm rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm">
-        <div class="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
+      <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-400 flex items-center justify-center mb-4">
           <!-- Rook Icon -->
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M5 20h14v2H5v-2zm2-2h10l-1-9H8l-1 9zM6 3v4h2V5h2v2h4V5h2v2h2V3h-3v1h-2V3h-2v1H9V3H6z"/>
           </svg>
         </div>
 
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2"
+        <h2 class="text-lg font-bold text-slate-950 dark:text-white mb-2"
             data-en="Chess Tools"
             data-fr="Outils d'Échecs">
           Chess Tools
         </h2>
 
-        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed"
+        <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"
            data-en="PGN viewers, opening explorers, board editors, and evaluation utilities for rapid game preparation."
            data-fr="Visionneuses PGN, explorateurs d'ouvertures, éditeurs d'échiquier et utilitaires d'analyse pour votre préparation.">
           PGN viewers, opening explorers, board editors, and evaluation utilities for rapid game preparation.
@@ -100,21 +117,21 @@
       </article>
 
       <!-- Card 2: Lessons & Study -->
-      <article class="bg-white/85 dark:bg-slate-900/85 backdrop-blur-sm rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm">
-        <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+      <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mb-4">
           <!-- Bishop Icon -->
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2a2 2 0 0 0-2 2c0 .74.4 1.38 1 1.72V7c-2.5.8-4 3.2-4 6 0 1.8.8 3.4 2 4.5V19H7v2h10v-2h-2v-1.5c1.2-1.1 2-2.7 2-4.5 0-2.8-1.5-5.2-4-6V5.72c.6-.34 1-.98 1-1.72a2 2 0 0 0-2-2zm1 9h-2v2h2v-2z"/>
           </svg>
         </div>
 
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2"
+        <h2 class="text-lg font-bold text-slate-950 dark:text-white mb-2"
             data-en="Lessons & Study"
             data-fr="Leçons et Études">
           Lessons & Study
         </h2>
 
-        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed"
+        <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"
            data-en="Interactive tactical puzzles, endgame guides, and step-by-step courses for beginner to advanced players."
            data-fr="Problèmes tactiques interactifs, guides de finales et cours progressifs pour joueurs débutants à avancés.">
           Interactive tactical puzzles, endgame guides, and step-by-step courses for beginner to advanced players.
@@ -122,21 +139,21 @@
       </article>
 
       <!-- Card 3: Tournament Manager -->
-      <article class="bg-white/85 dark:bg-slate-900/85 backdrop-blur-sm rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm">
-        <div class="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+      <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="w-11 h-11 rounded-xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-4">
           <!-- King Icon -->
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M11 2h2v2h2v2h-2v2.09A6.01 6.01 0 0 1 18 14c0 1.85-.84 3.5-2.16 4.6L17 20H7l1.16-1.4A5.98 5.98 0 0 1 6 14a6.01 6.01 0 0 1 5-5.91V6H9V4h2V2zM5 21h14v2H5v-2z"/>
           </svg>
         </div>
 
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2"
+        <h2 class="text-lg font-bold text-slate-950 dark:text-white mb-2"
             data-en="Tournament Manager"
             data-fr="Gestionnaire de Tournois">
           Tournament Manager
         </h2>
 
-        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed"
+        <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"
            data-en="Organize Swiss, Round-Robin, and Knockout brackets with automated pairings, standings, and crosstables."
            data-fr="Organisez des tournois Suisse, toutes rondes et à élimination directe avec appariements et classements.">
           Organize Swiss, Round-Robin, and Knockout brackets with automated pairings, standings, and crosstables.
@@ -146,8 +163,12 @@
     </section>
   </main>
 
-  <!-- Minimal JavaScript for Bilingual Toggle -->
+  <!-- Minimal JavaScript for Bilingual & Manual Theme Toggles -->
   <script>
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
     function setLanguage(lang) {
       document.documentElement.lang = lang;
 
@@ -161,7 +182,7 @@
       const btnFr = document.getElementById('btn-fr');
 
       const activeClasses = ['bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
-      const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white'];
+      const inactiveClasses = ['text-slate-700', 'dark:text-slate-300', 'hover:text-slate-900', 'dark:hover:text-white'];
 
       if (lang === 'en') {
         btnEn.classList.add(...activeClasses);
