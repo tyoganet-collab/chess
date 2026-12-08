@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jobava London System — Interactive Repertoire & Trainer</title>
+  <style>
+    :root {
+      --bg-base: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-elevated: #273549;
+      --bg-hover: #334155;
+      --border-subtle: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-emerald: #10b981;
+      --accent-emerald-dim: rgba(16, 185, 129, 0.16);
+      --accent-gold: #f59e0b;
+      --accent-gold-dim: rgba(245, 158, 11, 0.16);
+      --accent-rose: #f43f5e;
+      --accent-rose-dim: rgba(244, 63, 94, 0.16);
+      --sq-light: #e2e8f0;
+      --sq-dark: #475569;
+      --sq-light-hl: #fde68a;
+      --sq-dark-hl: #d97706;
+      --sq-select: rgba(16, 185, 129, 0.55);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #162033 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #062c22;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .eco-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-gold-dim);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .mode-switch {
+      display: flex;
+      background: var(--bg-surface);
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      gap: 0.25rem;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 0.45rem 0.9rem;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active {
+      background: var(--accent-emerald);
+      color: #052e22;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Main Workspace Layout */
+    main {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 300px minmax(320px, 540px) 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      main {
+        grid-template-columns: minmax(300px, 500px) 1fr;
+      }
+      .repertoire-sidebar {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 0.85rem;
+      }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 0.85rem 1.1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* Repertoire Sidebar */
+    .line-list {
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 76vh;
+      overflow-y: auto;
+    }
+
+    .line-group-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      padding: 0.45rem 0.5rem 0.15rem;
+    }
+
+    .line-item {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text-primary);
+    }
+
+    .line-item:hover {
+      background: var(--bg-hover);
+      border-color: #475569;
+    }
+
+    .line-item.active {
+      background: var(--accent-emerald-dim);
+      border-color: var(--accent-emerald);
+    }
+
+    .line-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .line-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .line-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .line-item.active .line-tag {
+      background: var(--accent-emerald);
+      color: #052e22;
+    }
+
+    .line-moves-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Center Board Area */
+    .board-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .board-status-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .turn-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+
+    .turn-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #64748b;
+    }
+
+    .turn-dot.white {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .turn-dot.black {
+      background: #0f172a;
+      border-color: #94a3b8;
+    }
+
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 3px solid #334155;
+      box-shadow: var(--shadow-lg);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .chessboard {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+
+    .square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .square.light {
+      background-color: var(--sq-light);
+      color: #334155;
+    }
+
+    .square.dark {
+      background-color: var(--sq-dark);
+      color: #e2e8f0;
+    }
+
+    .square.light.last-move {
+      background-color: #fef08a;
+    }
+
+    .square.dark.last-move {
+      background-color: #ca8a04;
+    }
+
+    .square.selected {
+      background-color: #34d399 !important;
+    }
+
+    .square.hint-from {
+      box-shadow: inset 0 0 0 4px #10b981;
+    }
+
+    .square.hint-to {
+      box-shadow: inset 0 0 0 4px #f59e0b;
+    }
+
+    .square.in-check {
+      background: radial-gradient(circle, #ef4444 0%, #b91c1c 85%) !important;
+    }
+
+    .coord-rank {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .coord-file {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .piece-svg {
+      width: 82%;
+      height: 82%;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+      transition: transform 0.12s ease;
+    }
+
+    .square:hover .piece-svg {
+      transform: scale(1.04);
+    }
+
+    .legal-dot {
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.72);
+      pointer-events: none;
+      box-shadow: 0 0 0 2px rgba(6, 78, 59, 0.25);
+    }
+
+    .legal-capture {
+      position: absolute;
+      inset: 6%;
+      border-radius: 50%;
+      border: 4px solid rgba(16, 185, 129, 0.82);
+      pointer-events: none;
+    }
+
+    /* Board Controls */
+    .board-controls {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.6rem 0.5rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: #64748b;
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Right Analysis & Coach Panel */
+    .coach-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .move-history-box {
+      padding: 0.75rem 1rem;
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      background: #162033;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+    }
+
+    .move-num {
+      color: var(--text-muted);
+      margin-left: 0.35rem;
+      margin-right: 0.1rem;
+      font-size: 0.78rem;
+    }
+
+    .move-chip {
+      padding: 0.2rem 0.48rem;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-primary);
+      background: transparent;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.12s ease;
+    }
+
+    .move-chip:hover {
+      background: var(--bg-hover);
+    }
+
+    .move-chip.active {
+      background: var(--accent-emerald);
+      color: #052e22;
+    }
+
+    .move-chip.off-book {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .annotation-body {
+      padding: 1.1rem;
+    }
+
+    .annotation-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .current-move-badge {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent-emerald);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .eval-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .annotation-text {
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      line-height: 1.6;
+      margin-bottom: 0.9rem;
+    }
+
+    .tactical-callout {
+      background: var(--accent-gold-dim);
+      border-left: 3px solid var(--accent-gold);
+      padding: 0.7rem 0.85rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.84rem;
+      color: #fde68a;
+    }
+
+    .tactical-callout strong {
+      color: var(--accent-gold);
+      display: block;
+      margin-bottom: 0.15rem;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Drill Mode Banner */
+    .drill-panel {
+      padding: 1rem 1.1rem;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.4));
+      border-bottom: 1px solid var(--border-subtle);
+      display: none;
+    }
+
+    .drill-panel.visible {
+      display: block;
+    }
+
+    .drill-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .stat-pill span {
+      color: var(--accent-emerald);
+      font-weight: 800;
+    }
+
+    .drill-feedback {
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .drill-feedback.success {
+      background: var(--accent-emerald-dim);
+      border-color: var(--accent-emerald);
+      color: #6ee7b7;
+    }
+
+    .drill-feedback.error {
+      background: var(--accent-rose-dim);
+      border-color: var(--accent-rose);
+      color: #fda4af;
+    }
+
+    .drill-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--accent-emerald);
+      color: #052e22;
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    /* Strategic Checklist Card */
+    .plans-list {
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .plan-item {
+      display: flex;
+      gap: 0.65rem;
+      align-items: flex-start;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .plan-icon {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent-emerald-dim);
+      color: var(--accent-emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.75rem;
+      margin-top: 0.1rem;
+    }
+
+    .plan-item strong {
+      color: var(--text-primary);
+    }
+
+    /* Promotion Modal */
+    .promo-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .promo-overlay.active {
+      display: flex;
+    }
+
+    .promo-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.75rem;
+      display: flex;
+      gap: 0.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .promo-choice {
+      width: 58px;
+      height: 58px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .promo-choice:hover {
+      background: var(--accent-emerald-dim);
+      border-color: var(--accent-emerald);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">Bf4</div>
+      <div>
+        <h1>Jobava London System <span class="eco-pill">D00 / A45</span></h1>
+        <p>1. d4 d5 2. Nc3 Nf6 3. Bf4 — Dynamic Queenside &amp; Kingside Attacking Repertoire</p>
+      </div>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="Application Mode">
+      <button class="mode-btn active" id="btnModeExplore" type="button">
+        <span>📖</span> Explore &amp; Study
+      </button>
+      <button class="mode-btn" id="btnModeDrill" type="button">
+        <span>🎯</span> Drill / Quiz Mode
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Repertoire Variations -->
+    <aside class="card repertoire-sidebar">
+      <div class="card-header">
+        <span class="card-title"><span>♟️</span> Repertoire Lines</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">8 Variations</span>
+      </div>
+      <div class="line-list" id="lineList"></div>
+    </aside>
+
+    <!-- Center Column: Interactive Chessboard -->
+    <section class="board-column">
+      <div class="board-status-bar">
+        <div class="turn-indicator">
+          <span class="turn-dot white" id="turnDot"></span>
+          <span id="turnText">White to move</span>
+        </div>
+        <div id="variationBadge" style="font-size: 0.78rem; font-weight: 700; color: var(--accent-emerald);">
+          Main Line: 3...c5 (4...cxd4)
+        </div>
+      </div>
+
+      <div class="board-wrapper">
+        <div class="chessboard" id="chessboard" aria-label="Interactive Chessboard"></div>
+        <div class="promo-overlay" id="promoOverlay">
+          <div class="promo-box" id="promoChoices"></div>
+        </div>
+      </div>
+
+      <div class="board-controls">
+        <button class="ctrl-btn" id="btnStart" title="First Move">⏮ Start</button>
+        <button class="ctrl-btn" id="btnPrev" title="Previous Move (Left Arrow)">◀ Prev</button>
+        <button class="ctrl-btn" id="btnNext" title="Next Move (Right Arrow)">Next ▶</button>
+        <button class="ctrl-btn" id="btnEnd" title="Last Move">End ⏭</button>
+        <button class="ctrl-btn" id="btnFlip" title="Flip Board">⇅ Flip</button>
+      </div>
+    </section>
+
+    <!-- Right Column: Move Notation, Coach Commentary, Drill & Plans -->
+    <section class="coach-column">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span>🧠</span> Coach Commentary &amp; Moves</span>
+          <button class="btn-secondary" id="btnResetLine" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">Reset Line</button>
+        </div>
+
+        <!-- Drill Mode Interactive Bar -->
+        <div class="drill-panel" id="drillPanel">
+          <div class="drill-stats">
+            <div class="stat-pill">Streak: <span id="drillStreak">0</span> 🔥</div>
+            <div class="stat-pill">Line Progress: <span id="drillProgress">0 / 0</span></div>
+            <div class="stat-pill">Playing as: <span>White</span></div>
+          </div>
+          <div class="drill-feedback" id="drillFeedback">
+            Play White's next repertoire move on the board!
+          </div>
+          <div class="drill-actions">
+            <button class="btn-primary" id="btnDrillHint">💡 Show Hint</button>
+            <button class="btn-secondary" id="btnDrillRestart">↻ Restart Drill</button>
+            <button class="btn-secondary" id="btnDrillNextLine">Next Line ➔</button>
+          </div>
+        </div>
+
+        <!-- PGN Move List -->
+        <div class="move-history-box" id="moveHistory"></div>
+
+        <!-- Annotation Content -->
+        <div class="annotation-body">
+          <div class="annotation-header-row">
+            <div class="current-move-badge" id="currentMoveTitle">Starting Position</div>
+            <div class="eval-badge" id="evalBadge">+0.25 Equal / Dynamic</div>
+          </div>
+          <p class="annotation-text" id="annotationText"></p>
+          <div class="tactical-callout" id="tacticalCallout">
+            <strong>Strategic Key</strong>
+            <span id="tacticalText"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strategic Checklist -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span>⚡</span> Jobava London Core Blueprint</span>
+        </div>
+        <div class="plans-list">
+          <div class="plan-item">
+            <div class="plan-icon">1</div>
+            <div><strong>The c7 Fork Motif (Nb5):</strong> Unlike the standard London, <code>Nc3</code> eyes <code>b5</code>. Whenever Black delays <code>...a6</code> or <code>...Na6</code>, jumping <code>Nb5</code> threatens <code>Nxc7+</code> winning the a8 rook.</div>
+          </div>
+          <div class="plan-item">
+            <div class="plan-icon">2</div>
+            <div><strong>Opposite-Side Castling &amp; Storm:</strong> White frequently plays <code>Qd2</code> and <code>O-O-O</code>, launching <code>f3</code>, <code>g4-g5</code>, and <code>h4-h5</code> against a fianchettoed or kingside-castled Black king.</div>
+          </div>
+          <div class="plan-item">
+            <div class="plan-icon">3</div>
+            <div><strong>The e4 Central Break:</strong> With <code>Nc3</code> and <code>Bf4</code> already controlling <code>e5</code>, White prepares <code>e3-e4</code> (or immediate <code>e4</code> vs <code>...g6</code>) to seize central space and open diagonals.</div>
+          </div>
+          <div class="plan-item">
+            <div class="plan-icon">4</div>
+            <div><strong>The h5 Exchange Sacrifice:</strong> Against <code>...g6</code> setups, pushing <code>h4-h5</code> and meeting <code>...Nxh5</code> with <code>Rxh5! gxh5 Qxh5</code> rips open Black's king for a devastating attack.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. CRISP INLINE SVG CHESS PIECES (Classic Staunton Vector Set)
+     * =========================================================================
+     */
+    const PIECE_SVGS = {
+      wP: `<svg viewBox="0 0 45 45" class="piece-svg"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      wR: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="#fff" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none" stroke-linejoin="miter"/></g></svg>`,
+      wN: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" fill="#fff"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" fill="#fff"/><path d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z" fill="#1e293b"/><path d="M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" fill="#1e293b"/></g></svg>`,
+      wB: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g fill="#fff" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke-linejoin="miter"/></g></svg>`,
+      wQ: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="#fff" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM24.5 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g></svg>`,
+      wK: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#fff" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></svg>`,
+      bP: `<svg viewBox="0 0 45 45" class="piece-svg"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#1e293b" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      bR: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="#1e293b" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="miter"/></g></svg>`,
+      bN: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" fill="#1e293b"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" fill="#1e293b"/><path d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z" fill="#f8fafc" stroke="#f8fafc"/><path d="M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" fill="#f8fafc" stroke="#f8fafc"/><path d="M 24.55,10.4 L 24.1,11.85 L 24.6,12 C 27.75,13 30.25,14.49 32.5,18.75 C 34.75,23.01 35.75,29.06 35.25,39 L 35.2,39.5 L 37.45,39.5 L 37.5,39 C 38,28.94 36.62,22.15 34.25,17.66 C 31.88,13.17 28.46,11.02 25.06,10.5 L 24.55,10.4 z" fill="#94a3b8" stroke="none"/></g></svg>`,
+      bB: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g fill="#1e293b" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#94a3b8" stroke-linejoin="miter"/></g></svg>`,
+      bQ: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="#1e293b" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 1 0 0 22 0" fill="none" stroke="#94a3b8"/></g></svg>`,
+      bK: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#1e293b" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#1e293b"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9" stroke="#94a3b8"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#94a3b8"/></g></svg>`
+    };
+
+    /**
+     * =========================================================================
+     * 2. SELF-CONTAINED CHESS ENGINE (Full Legal Move Validation, Castling, EP)
+     * =========================================================================
+     */
+    class ChessEngine {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.board = [
+          ['bR', 'bN', 'bB', 'bQ', 'bK', 'bB', 'bN', 'bR'],
+          ['bP', 'bP', 'bP', 'bP', 'bP', 'bP', 'bP', 'bP'],
+          [null, null, null, null, null, null, null, null],
+          [null, null, null, null, null, null, null, null],
+          [null, null, null, null, null, null, null, null],
+          [null, null, null, null, null, null, null, null],
+          ['wP', 'wP', 'wP', 'wP', 'wP', 'wP', 'wP', 'wP'],
+          ['wR', 'wN', 'wB', 'wQ', 'wK', 'wB', 'wN', 'wR']
+        ];
+        this.turn = 'w';
+        this.castling = { wK: true, wQ: true, bK: true, bQ: true };
+        this.epSquare = null; // {r, c}
+        this.halfMoveClock = 0;
+        this.fullMoveNumber = 1;
+      }
+
+      cloneState() {
+        return {
+          board: this.board.map(row => [...row]),
+          turn: this.turn,
+          castling: { ...this.castling },
+          epSquare: this.epSquare ? { ...this.epSquare } : null,
+          halfMoveClock: this.halfMoveClock,
+          fullMoveNumber: this.fullMoveNumber
+        };
+      }
+
+      restoreState(state) {
+        this.board = state.board.map(row => [...row]);
+        this.turn = state.turn;
+        this.castling = { ...state.castling };
+        this.epSquare = state.epSquare ? { ...state.epSquare } : null;
+        this.halfMoveClock = state.halfMoveClock;
+        this.fullMoveNumber = state.fullMoveNumber;
+      }
+
+      sqToCoords(sq) {
+        const c = sq.charCodeAt(0) - 97;
+        const r = 8 - parseInt(sq[1], 10);
+        return { r, c };
+      }
+
+      coordsToSq(r, c) {
+        return String.fromCharCode(97 + c) + (8 - r);
+      }
+
+      inBounds(r, c) {
+        return r >= 0 && r < 8 && c >= 0 && c < 8;
+      }
+
+      findKing(color) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (this.board[r][c] === color + 'K') return { r, c };
+          }
+        }
+        return null;
+      }
+
+      isSquareAttacked(r, c, byColor) {
+        // Pawns
+        const pawnDir = byColor === 'w' ? 1 : -1;
+        for (const dc of [-1, 1]) {
+          const pr = r + pawnDir;
+          const pc = c + dc;
+          if (this.inBounds(pr, pc) && this.board[pr][pc] === byColor + 'P') return true;
+        }
+        // Knights
+        const knightDeltas = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (const [dr, dc] of knightDeltas) {
+          const nr = r + dr, nc = c + dc;
+          if (this.inBounds(nr, nc) && this.board[nr][nc] === byColor + 'N') return true;
+        }
+        // King
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const kr = r + dr, kc = c + dc;
+            if (this.inBounds(kr, kc) && this.board[kr][kc] === byColor + 'K') return true;
+          }
+        }
+        // Orthogonal (Rook / Queen)
+        const ortho = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (const [dr, dc] of ortho) {
+          let nr = r + dr, nc = c + dc;
+          while (this.inBounds(nr, nc)) {
+            const p = this.board[nr][nc];
+            if (p) {
+              if (p === byColor + 'R' || p === byColor + 'Q') return true;
+              break;
+            }
+            nr += dr; nc += dc;
+          }
+        }
+        // Diagonal (Bishop / Queen)
+        const diag = [[-1,-1],[-1,1],[1,-1],[1,1]];
+        for (const [dr, dc] of diag) {
+          let nr = r + dr, nc = c + dc;
+          while (this.inBounds(nr, nc)) {
+            const p = this.board[nr][nc];
+            if (p) {
+              if (p === byColor + 'B' || p === byColor + 'Q') return true;
+              break;
+            }
+            nr += dr; nc += dc;
+          }
+        }
+        return false;
+      }
+
+      isInCheck(color) {
+        const king = this.findKing(color);
+        if (!king) return false;
+        const opp = color === 'w' ? 'b' : 'w';
+        return this.isSquareAttacked(king.r, king.c, opp);
+      }
+
+      generatePseudoMoves(color) {
+        const moves = [];
+        const opp = color === 'w' ? 'b' : 'w';
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const piece = this.board[r][c];
+            if (!piece || piece[0] !== color) continue;
+            const type = piece[1];
+
+            if (type === 'P') {
+              const dir = color === 'w' ? -1 : 1;
+              const startRow = color === 'w' ? 6 : 1;
+              const promoRow = color === 'w' ? 0 : 7;
+
+              // Forward 1
+              const r1 = r + dir;
+              if (this.inBounds(r1, c) && !this.board[r1][c]) {
+                if (r1 === promoRow) {
+                  for (const pr of ['Q', 'R', 'B', 'N']) {
+                    moves.push({ from: { r, c }, to: { r: r1, c }, piece, promotion: pr });
+                  }
+                } else {
+                  moves.push({ from: { r, c }, to: { r: r1, c }, piece });
+                  // Forward 2
+                  const r2 = r + dir * 2;
+                  if (r === startRow && !this.board[r2][c]) {
+                    moves.push({ from: { r, c }, to: { r: r2, c }, piece, doublePawn: true });
+                  }
+                }
+              }
+
+              // Captures & En Passant
+              for (const dc of [-1, 1]) {
+                const nc = c + dc;
+                if (!this.inBounds(r1, nc)) continue;
+                const target = this.board[r1][nc];
+                if (target && target[0] === opp) {
+                  if (r1 === promoRow) {
+                    for (const pr of ['Q', 'R', 'B', 'N']) {
+                      moves.push({ from: { r, c }, to: { r: r1, c: nc }, piece, captured: target, promotion: pr });
+                    }
+                  } else {
+                    moves.push({ from: { r, c }, to: { r: r1, c: nc }, piece, captured: target });
+                  }
+                } else if (this.epSquare && this.epSquare.r === r1 && this.epSquare.c === nc) {
+                  moves.push({ from: { r, c }, to: { r: r1, c: nc }, piece, captured: opp + 'P', ep: true });
+                }
+              }
+            } else if (type === 'N') {
+              const deltas = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+              for (const [dr, dc] of deltas) {
+                const nr = r + dr, nc = c + dc;
+                if (!this.inBounds(nr, nc)) continue;
+                const target = this.board[nr][nc];
+                if (!target || target[0] === opp) {
+                  moves.push({ from: { r, c }, to: { r: nr, c: nc }, piece, captured: target || null });
+                }
+              }
+            } else if (type === 'B' || type === 'R' || type === 'Q') {
+              const dirs = [];
+              if (type === 'B' || type === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+              if (type === 'R' || type === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+              for (const [dr, dc] of dirs) {
+                let nr = r + dr, nc = c + dc;
+                while (this.inBounds(nr, nc)) {
+                  const target = this.board[nr][nc];
+                  if (!target) {
+                    moves.push({ from: { r, c }, to: { r: nr, c: nc }, piece });
+                  } else {
+                    if (target[0] === opp) {
+                      moves.push({ from: { r, c }, to: { r: nr, c: nc }, piece, captured: target });
+                    }
+                    break;
+                  }
+                  nr += dr; nc += dc;
+                }
+              }
+            } else if (type === 'K') {
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  if (dr === 0 && dc === 0) continue;
+                  const nr = r + dr, nc = c + dc;
+                  if (!this.inBounds(nr, nc)) continue;
+                  const target = this.board[nr][nc];
+                  if (!target || target[0] === opp) {
+                    moves.push({ from: { r, c }, to: { r: nr, c: nc }, piece, captured: target || null });
+                  }
+                }
+              }
+              // Castling
+              const homeRow = color === 'w' ? 7 : 0;
+              if (r === homeRow && c === 4 && !this.isInCheck(color)) {
+                if (this.castling[color + 'K'] &&
+                    !this.board[homeRow][5] && !this.board[homeRow][6] &&
+                    !this.isSquareAttacked(homeRow, 5, opp) &&
+                    !this.isSquareAttacked(homeRow, 6, opp)) {
+                  moves.push({ from: { r, c }, to: { r: homeRow, c: 6 }, piece, castle: 'K' });
+                }
+                if (this.castling[color + 'Q'] &&
+                    !this.board[homeRow][3] && !this.board[homeRow][2] && !this.board[homeRow][1] &&
+                    !this.isSquareAttacked(homeRow, 3, opp) &&
+                    !this.isSquareAttacked(homeRow, 2, opp)) {
+                  moves.push({ from: { r, c }, to: { r: homeRow, c: 2 }, piece, castle: 'Q' });
+                }
+              }
+            }
+          }
+        }
+        return moves;
+      }
+
+      getLegalMoves(color = this.turn) {
+        const pseudo = this.generatePseudoMoves(color);
+        const legal = [];
+        for (const m of pseudo) {
+          const snap = this.cloneState();
+          this.applyRawMove(m);
+          if (!this.isInCheck(color)) {
+            legal.push(m);
+          }
+          this.restoreState(snap);
+        }
+        return legal;
+      }
+
+      applyRawMove(m) {
+        const { from, to, piece } = m;
+        const color = piece[0];
+        const opp = color === 'w' ? 'b' : 'w';
+
+        this.board[from.r][from.c] = null;
+
+        if (m.ep) {
+          this.board[from.r][to.c] = null;
+        }
+
+        if (m.castle === 'K') {
+          this.board[from.r][5] = this.board[from.r][7];
+          this.board[from.r][7] = null;
+        } else if (m.castle === 'Q') {
+          this.board[from.r][3] = this.board[from.r][0];
+          this.board[from.r][0] = null;
+        }
+
+        this.board[to.r][to.c] = m.promotion ? color + m.promotion : piece;
+
+        // Update castling rights
+        if (piece === 'wK') { this.castling.wK = false; this.castling.wQ = false; }
+        if (piece === 'bK') { this.castling.bK = false; this.castling.bQ = false; }
+        if (from.r === 7 && from.c === 0 || to.r === 7 && to.c === 0) this.castling.wQ = false;
+        if (from.r === 7 && from.c === 7 || to.r === 7 && to.c === 7) this.castling.wK = false;
+        if (from.r === 0 && from.c === 0 || to.r === 0 && to.c === 0) this.castling.bQ = false;
+        if (from.r === 0 && from.c === 7 || to.r === 0 && to.c === 7) this.castling.bK = false;
+
+        // En passant square
+        if (m.doublePawn) {
+          this.epSquare = { r: (from.r + to.r) / 2, c: from.c };
+        } else {
+          this.epSquare = null;
+        }
+
+        if (color === 'b') this.fullMoveNumber++;
+        this.turn = opp;
+      }
+
+      moveToSAN(m, allLegal) {
+        if (m.castle === 'K') return 'O-O';
+        if (m.castle === 'Q') return 'O-O-O';
+
+        const type = m.piece[1];
+        const dest = this.coordsToSq(m.to.r, m.to.c);
+        const fromSq = this.coordsToSq(m.from.r, m.from.c);
+        let san = '';
+
+        if (type === 'P') {
+          if (m.captured) {
+            san += fromSq[0] + 'x' + dest;
+          } else {
+            san += dest;
+          }
+          if (m.promotion) san += '=' + m.promotion;
+        } else {
+          san += type;
+          // Disambiguation
+          const others = allLegal.filter(o =>
+            o !== m &&
+            o.piece === m.piece &&
+            o.to.r === m.to.r &&
+            o.to.c === m.to.c
+          );
+          if (others.length > 0) {
+            const sameFile = others.some(o => o.from.c === m.from.c);
+            const sameRank = others.some(o => o.from.r === m.from.r);
+            if (!sameFile) san += fromSq[0];
+            else if (!sameRank) san += fromSq[1];
+            else san += fromSq;
+          }
+          if (m.captured) san += 'x';
+          san += dest;
+        }
+
+        // Check / Checkmate suffix
+        const snap = this.cloneState();
+        this.applyRawMove(m);
+        const opp = this.turn;
+        if (this.isInCheck(opp)) {
+          const oppMoves = this.getLegalMoves(opp);
+          san += oppMoves.length === 0 ? '#' : '+';
+        }
+        this.restoreState(snap);
+
+        return san;
+      }
+
+      makeMoveByCoords(fromSq, toSq, promo = 'Q') {
+        const from = this.sqToCoords(fromSq);
+        const to = this.sqToCoords(toSq);
+        const legal = this.getLegalMoves(this.turn);
+        const match = legal.find(m =>
+          m.from.r === from.r && m.from.c === from.c &&
+          m.to.r === to.r && m.to.c === to.c &&
+          (!m.promotion || m.promotion === promo)
+        );
+        if (!match) return null;
+        const san = this.moveToSAN(match, legal);
+        this.applyRawMove(match);
+        return {
+          ...match,
+          fromSq,
+          toSq,
+          san
+        };
+      }
+
+      makeMoveBySAN(sanInput) {
+        const clean = sanInput.replace(/[+#!?]/g, '').trim();
+        const legal = this.getLegalMoves(this.turn);
+        for (const m of legal) {
+          const generatedSan = this.moveToSAN(m, legal).replace(/[+#!?]/g, '');
+          if (generatedSan === clean) {
+            const san = this.moveToSAN(m, legal);
+            const fromSq = this.coordsToSq(m.from.r, m.from.c);
+            const toSq = this.coordsToSq(m.to.r, m.to.c);
+            this.applyRawMove(m);
+            return { ...m, fromSq, toSq, san };
+          }
+        }
+        return null;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. COMPREHENSIVE JOBAVA LONDON REPERTOIRE DATABASE
+     * =========================================================================
+     */
+    const REPERTOIRE_LINES = [
+      {
+        id: 'c5-main',
+        category: '1. d4 d5 2. Nc3 Nf6 3. Bf4',
+        title: '3...c5 — Main Line (4...cxd4)',
+        tag: 'Critical Test',
+        evalStart: '+0.20 Dynamic',
+        intro: 'Black immediately challenges White’s center with 3...c5, aiming to punish the knight on c3 since White cannot play c2-c3.',
+        introTip: 'Hold the center firmly with e3! If Black trades on d4, recapture with exd4 and target the b5/c7 squares.',
+        moves: [
+          { san: 'd4', eval: '+0.25', text: 'White stakes a claim in the center and opens the dark-squared bishop’s diagonal.', tip: 'Sets the stage for the flexible Nc3 + Bf4 setup.' },
+          { san: 'd5', eval: '+0.25', text: 'Black establishes a classical foothold in the center, preventing e2-e4 for now.', tip: 'Standard symmetrical reply; invites London or Queen’s Gambit structures.' },
+          { san: 'Nc3', eval: '+0.20', text: 'The signature Jobava move! Instead of c4 or Nf3, White develops the queenside knight early to eye e4 and b5.', tip: 'Keeps the f-pawn unblocked and prepares rapid queenside castling.' },
+          { san: 'Nf6', eval: '+0.20', text: 'Black develops a knight and reinforces the d5 and e4 squares.', tip: 'Most natural developing move for Black.' },
+          { san: 'Bf4', eval: '+0.20', text: 'The Jobava London is officially on the board. White completes the c3-d4-f4 triangle.', tip: 'Notice how Bf4 and Nc3 both control e5 and create tactical pressure on c7.' },
+          { san: 'c5', eval: '+0.15', text: 'Black strikes at d4 immediately, testing White’s lack of a c3 pawn support.', tip: 'The most principled reaction in master practice.' },
+          { san: 'e3', eval: '+0.20', text: 'White solidifies d4, opens the f1-bishop, and avoids loosening the position prematurely.', tip: 'Note: 4. Nb5 is premature here because of 4...Na6!' },
+          { san: 'cxd4', eval: '+0.25', text: 'Black releases the central tension before White develops further.', tip: 'Clarifies the pawn structure into a Carlsbad-like asymmetry.' },
+          { san: 'exd4', eval: '+0.25', text: 'White opens the e-file and gives the f1-bishop an active diagonal toward b5 and d3.', tip: 'Now White’s knight on c3 is free to jump to b5!' },
+          { san: 'a6', eval: '+0.20', text: 'Mandatory prophylaxis! Black prevents Nb5 followed by Nc7+.', tip: 'Without ...a6, Nb5 would immediately threaten a devastating royal/rook fork.' },
+          { san: 'Nf3', eval: '+0.25', text: 'White develops naturally, eyeing the critical e5 outpost.', tip: 'Follow up with Bd3, O-O, and Re1 or Ne5.' },
+          { san: 'Nc6', eval: '+0.20', text: 'Black develops the queenside knight to pressure d4.', tip: 'Standard development in the 3...c5 structure.' },
+          { san: 'Ne5', eval: '+0.30', text: 'White plants the knight on its ideal central outpost, restricting Black and opening lines for the queen.', tip: 'White enjoys active piece play, strong dark-square control, and a clear attacking plan.' }
+        ]
+      },
+      {
+        id: 'c5-trap',
+        category: '1. d4 d5 2. Nc3 Nf6 3. Bf4',
+        title: '3...c5 4. e3 Nc6 — Nb5 Trap!',
+        tag: 'Tactical Trap',
+        evalStart: '+0.45 Initiative',
+        intro: 'If Black develops 4...Nc6 instead of 4...cxd4 or 4...a6, White unleashes 5. Nb5! creating an immediate crisis on c7.',
+        introTip: 'Always watch for Nb5 whenever Black develops ...Nc6 without playing ...a6 first!',
+        moves: [
+          { san: 'd4', eval: '+0.25', text: 'Central control from move one.', tip: 'Standard Jobava move order.' },
+          { san: 'd5', eval: '+0.25', text: 'Black occupies d5.', tip: 'Classical response.' },
+          { san: 'Nc3', eval: '+0.20', text: 'Flexible queenside development.', tip: 'Eyes b5 and e4.' },
+          { san: 'Nf6', eval: '+0.20', text: 'Controls e4.', tip: 'Solid development.' },
+          { san: 'Bf4', eval: '+0.20', text: 'Completes the Jobava setup.', tip: 'Eyes c7 and e5.' },
+          { san: 'c5', eval: '+0.15', text: 'Challenges d4.', tip: 'Critical test.' },
+          { san: 'e3', eval: '+0.20', text: 'Supports d4 and opens the light-squared bishop.', tip: 'Sets the subtle Nb5 trap.' },
+          { san: 'Nc6', eval: '+0.75', text: 'A natural-looking move, but a serious tactical inaccuracy! Black leaves c7 undefended.', tip: 'Punish this immediately!' },
+          { san: 'Nb5', eval: '+0.85', text: 'Boom! White threatens 6. Nc7+ winning the a8 rook on the spot.', tip: 'Black is forced into an awkward concession to defend c7.' },
+          { san: 'e5', eval: '+0.95', text: 'Black’s most desperate attempt to counter-attack in the center and block the f4-bishop.', tip: 'If 5...Qa5+ 6. c3 e5 7. dxe5, White is simply dominating.' },
+          { san: 'dxe5', eval: '+1.10', text: 'White calmly captures the e5 pawn and attacks the f6 knight.', tip: 'The f4-bishop and c3-knight already converged on e5.' },
+          { san: 'Ne4', eval: '+1.35', text: 'The knight jumps forward, leaving d5 completely undefended.', tip: 'Spot the tactical shot on d5!' },
+          { san: 'Qxd5', eval: '+1.85', text: 'White wins a clean central pawn! If 7...Qxd5 8. Nc7+ forks King and Queen!', tip: 'Classic Jobava tactical motif: Qxd5 works because Nc7+ is a royal fork.' }
+        ]
+      },
+      {
+        id: 'e6-solid',
+        category: '1. d4 d5 2. Nc3 Nf6 3. Bf4',
+        title: '3...e6 — Solid Setup (4. Nb5!)',
+        tag: 'Positional Squeeze',
+        evalStart: '+0.35 Advantage',
+        intro: 'Against the solid 3...e6, White immediately jumps 4. Nb5! forcing Black’s knight to the rim on a6.',
+        introTip: 'Forcing ...Na6 ruins Black’s queenside harmony and gives White lasting structural superiority.',
+        moves: [
+          { san: 'd4', eval: '+0.25', text: 'Claims central space.', tip: 'Opening move.' },
+          { san: 'd5', eval: '+0.25', text: 'Symmetrical response.', tip: 'Solid.' },
+          { san: 'Nc3', eval: '+0.20', text: 'Prepares Bf4 and keeps Nb5 in reserve.', tip: 'Key Jobava move.' },
+          { san: 'Nf6', eval: '+0.20', text: 'Develops kingside knight.', tip: 'Natural.' },
+          { san: 'Bf4', eval: '+0.20', text: 'Develops the dark-squared bishop outside the pawn chain.', tip: 'Targets c7.' },
+          { san: 'e6', eval: '+0.35', text: 'Solid, intending ...Bd6 or ...Be7 and ...c5, but leaves c7 vulnerable right now.', tip: 'Because Black didn’t play ...c6 or ...a6, Nb5 is ultra-strong.' },
+          { san: 'Nb5', eval: '+0.45', text: 'Immediate provocation! White forces Black to defend c7 in an awkward way.', tip: '4...Bd6 is met by 5. Nxd6+ cxd6, giving White the bishop pair and dark-square dominance.' },
+          { san: 'Na6', eval: '+0.45', text: 'The only way to keep the bishop pair, but the knight is misplaced on the edge.', tip: 'Now White calmly develops while Black struggles to organize ...c5.' },
+          { san: 'e3', eval: '+0.45', text: 'Solidifies d4 and prepares Nf3 and Bd3.', tip: 'No rush—the b5 knight can retreat to c3 or a3 later after gaining a concession.' },
+          { san: 'Be7', eval: '+0.40', text: 'Prepares kingside castling.', tip: 'Safe development.' },
+          { san: 'Nf3', eval: '+0.45', text: 'Develops toward the center and controls e5.', tip: 'Standard setup.' },
+          { san: 'O-O', eval: '+0.45', text: 'Black tucks the king away.', tip: 'Black next wants ...c6 to kick the b5 knight.' },
+          { san: 'h3', eval: '+0.45', text: 'Creates a safe luft on h2 for the f4-bishop against ...Nh5 and builds kingside flexibility.', tip: 'Follow up with Bd3, O-O, and c4 or Ne5 with a clear positional edge.' }
+        ]
+      },
+      {
+        id: 'bf5-attack',
+        category: '1. d4 d5 2. Nc3 Nf6 3. Bf4',
+        title: '3...Bf5 — Bayonet Pawn Storm (4. f3!)',
+        tag: 'Kingside Attack',
+        evalStart: '+0.40 Aggressive',
+        intro: 'When Black mirrors White’s bishop with 3...Bf5, White unleashes 4. f3! followed by g4 and h4 to hunt the bishop and storm the kingside.',
+        introTip: 'With Nc3 already played, White’s queenside is ready for O-O-O while f3-g4-h4 launches an avalanche.',
+        moves: [
+          { san: 'd4', eval: '+0.25', text: 'Claims the center.', tip: 'Standard.' },
+          { san: 'd5', eval: '+0.25', text: 'Classical reply.', tip: 'Standard.' },
+          { san: 'Nc3', eval: '+0.20', text: 'Develops the knight and prepares central/kingside aggression.', tip: 'Supports e4.' },
+          { san: 'Nf6', eval: '+0.20', text: 'Develops the knight.', tip: 'Standard.' },
+          { san: 'Bf4', eval: '+0.20', text: 'Jobava setup.', tip: 'Controls e5.' },
+          { san: 'Bf5', eval: '+0.40', text: 'Black develops the bishop actively outside the pawn chain, just like a Slav or Caro-Kann.', tip: 'This gives White a clear target on f5!' },
+          { san: 'f3', eval: '+0.45', text: 'Sharp and principled! Prepares g4 to trap or harass the f5 bishop while supporting e4.', tip: 'White commits to an all-out kingside pawn storm.' },
+          { san: 'e6', eval: '+0.45', text: 'Opens a retreat square on g6/h7 and develops the f8-bishop.', tip: 'Necessary to give the f5-bishop breathing room.' },
+          { san: 'g4', eval: '+0.50', text: 'Gaining space with tempo! Black’s bishop is driven back.', tip: 'White’s pawns roll forward effortlessly.' },
+          { san: 'Bg6', eval: '+0.50', text: 'The bishop retreats, eyeing the h7-b1 diagonal.', tip: 'White continues to push.' },
+          { san: 'h4', eval: '+0.55', text: 'Threatening h5 to trap the bishop on g6!', tip: 'Black is forced to create a retreat square with ...h6 or ...h5.' },
+          { san: 'h6', eval: '+0.55', text: 'Creates the h7 square for the bishop, but creates a hook on g6/h6 for White’s attack.', tip: 'Now White completes development and castles queenside.' },
+          { san: 'e3', eval: '+0.55', text: 'Opens the f1-bishop and reinforces d4.', tip: 'Next comes Bd3, Nh3/Nge2, Qd2, and O-O-O with a ferocious attack.' }
+        ]
+      },
+      {
+        id: 'g6-sac',
+        category: '1. d4 d5 2. Nc3 Nf6 3. Bf4',
+        title: '3...g6 — The h5 Exchange Sacrifice!',
+        tag: 'Signature Attack',
+        evalStart: '+0.50 Fireworks',
+        intro: 'Against Black’s fianchetto (3...g6), White plays 4. e3 Bg7 5. h4! and sacrifices the rook on h5 to shred Black’s kingside.',
+        introTip: 'Never hesitate to play h4-h5 against ...g6! If Black takes on h5, Rxh5! gxh5 Qxh5 is crushing.',
+        moves: [
+          { san: 'd4', eval: '+0.25', text: 'Central control.', tip: 'Standard.' },
+          { san: 'd5', eval: '+0.25', text: 'Occupies d5.', tip: 'Standard.' },
+          { san: 'Nc3', eval: '+0.20', text: 'Jobava knight.', tip: 'Flexible.' },
+          { san: 'Nf6', eval: '+0.20', text: 'Develops knight.', tip: 'Standard.' },
+          { san: 'Bf4', eval: '+0.20', text: 'Completes the setup.', tip: 'Eyes e5/c7.' },
+          { san: 'g6', eval: '+0.45', text: 'Black prepares a Grünfeld/King’s Indian fianchetto.', tip: 'The g6 pawn gives White a direct target for h4-h5!' },
+          { san: 'e3', eval: '+0.45', text: 'Solidifies d4 and opens the f1-bishop.', tip: 'Keeps the position rock-solid before launching h4.' },
+          { san: 'Bg7', eval: '+0.45', text: 'Completes the fianchetto.', tip: 'Now White strikes on the h-file.' },
+          { san: 'h4', eval: '+0.55', text: 'The battering ram! White threatens h5 to crack open the g6-hook.', tip: 'Standard Jobava attacking theme against any ...g6 setup.' },
+          { san: 'O-O', eval: '+0.65', text: 'Black castles right into the storm!', tip: '5...c6 or 5...h5 are safer, though White still holds a pleasant edge.' },
+          { san: 'h5', eval: '+0.85', text: 'White pries open the h-file immediately.', tip: 'If Black ignores it, hxg6 opens the rook straight onto h7.' },
+          { san: 'Nxh5', eval: '+1.20', text: 'Black captures the pawn, thinking the h-file is blocked.', tip: 'Unleash the famous Jobava exchange sacrifice!' },
+          { san: 'Rxh5', eval: '+1.40', text: 'Rxh5!! White sacrifices the rook to obliterate Black’s dark-square king cover.', tip: 'Black has no choice but to accept.' },
+          { san: 'gxh5', eval: '+1.45', text: 'Black’s kingside pawn structure is completely shattered.', tip: 'Bring the queen into the attack!' },
+          { san: 'Qxh5', eval: '+1.65', text: 'The White queen lands on h5 with lethal threats of Bd3 and Qxh7#. Black’s king is wide open!', tip: 'Follow with Bd3, O-O-O, and Nf3-g5 for a decisive mating attack.' }
+        ]
+      },
+      {
+        id: 'a6-bayonet',
+        category: '1. d4 d5 2. Nc3 Nf6 3. Bf4',
+        title: '3...a6 — Prophylaxis Punished (4. e3 e6 5. g4!)',
+        tag: 'Space Grab',
+        evalStart: '+0.45 Dynamic',
+        intro: 'If Black wastes time with 3...a6 to prevent Nb5, White uses that free tempo to launch 4. e3 e6 5. g4! seizing massive kingside space.',
+        introTip: 'When Black plays a slow queenside move like ...a6, punish it with fast kingside expansion (g4-g5).',
+        moves: [
+          { san: 'd4', eval: '+0.25', text: 'Claims the center.', tip: 'Standard.' },
+          { san: 'd5', eval: '+0.25', text: 'Symmetrical center.', tip: 'Standard.' },
+          { san: 'Nc3', eval: '+0.20', text: 'Develops the knight.', tip: 'Threatens Nb5 ideas later.' },
+          { san: 'Nf6', eval: '+0.20', text: 'Develops the knight.', tip: 'Standard.' },
+          { san: 'Bf4', eval: '+0.20', text: 'Jobava setup.', tip: 'Complete triangle.' },
+          { san: 'a6', eval: '+0.35', text: 'Black prevents Nb5 prophylactically, but neglects kingside development.', tip: 'White capitalizes on the extra tempo.' },
+          { san: 'e3', eval: '+0.35', text: 'Reinforces d4 and prepares kingside expansion.', tip: 'Solid base.' },
+          { san: 'e6', eval: '+0.40', text: 'Prepares ...c5 and ...Bd6.', tip: 'Normal development.' },
+          { san: 'g4', eval: '+0.45', text: 'Aggressive space grab! Threatens g5 to kick the f6-knight away from defending h7 and d5.', tip: 'A favorite weapon of GM Baadur Jobava and GM Hans Niemann.' },
+          { san: 'c5', eval: '+0.45', text: 'Black counter-attacks in the center.', tip: 'White continues the kingside push.' },
+          { san: 'g5', eval: '+0.50', text: 'Drives the f6-knight away and clamps down on the dark squares.', tip: 'Opens the d1-h5 diagonal for White’s queen.' },
+          { san: 'Nfd7', eval: '+0.50', text: 'The knight retreats passively to d7.', tip: 'Now White keeps pushing with h4 and prepares Qf3 / O-O-O.' },
+          { san: 'h4', eval: '+0.55', text: 'Consolidates the g5 pawn and prepares Bh3, Nge2, and O-O-O with a commanding position.', tip: 'White controls vast territory on the kingside.' }
+        ]
+      },
+      {
+        id: 'kid-150',
+        category: 'Anti-King’s Indian Move Order (1. d4 Nf6 2. Nc3)',
+        title: '2...g6 3. e4 d6 4. Bf4 — 150 Attack Transposition',
+        tag: 'KID Killer',
+        evalStart: '+0.45 Dominant',
+        intro: 'One of the best perks of 1. d4 Nf6 2. Nc3! If Black plays 2...g6 (King’s Indian), White plays 3. e4! transposing into the lethal Pirc/150 Attack.',
+        introTip: 'Never play 3. Bf4 against 2...g6! Seize the full center with 3. e4! instead.',
+        moves: [
+          { san: 'd4', eval: '+0.25', text: 'Claims central space.', tip: 'Move 1.' },
+          { san: 'Nf6', eval: '+0.25', text: 'Indian defense move order.', tip: 'Flexible for Black.' },
+          { san: 'Nc3', eval: '+0.20', text: 'Keeps both Bf4 (vs 2...d5) and e4 (vs 2...g6) open!', tip: 'This dual-purpose move order is why 2. Nc3 is so dangerous.' },
+          { san: 'g6', eval: '+0.45', text: 'Black aims for a King’s Indian Defense.', tip: 'White immediately punishes the absence of ...d5 by playing e4!' },
+          { san: 'e4', eval: '+0.45', text: 'White grabs the full pawn center! Black is now playing a Pirc Defense against White’s strongest setup.', tip: 'Total central control.' },
+          { san: 'd6', eval: '+0.45', text: 'Stops e5 and prepares ...Bg7.', tip: 'Standard Pirc/KID move.' },
+          { san: 'Bf4', eval: '+0.45', text: 'Develops the bishop actively, preparing Qd2 and Bh6 to trade off Black’s prized dark-squared bishop.', tip: 'The famous 150 Attack setup!' },
+          { san: 'Bg7', eval: '+0.45', text: 'Completes the fianchetto.', tip: 'Now White lines up the Qd2 + Bf4 battery.' },
+          { san: 'Qd2', eval: '+0.50', text: 'Prepares O-O-O and Bh6, followed by h4-h5.', tip: 'White’s plan is crystal clear and devastatingly effective.' },
+          { san: 'O-O', eval: '+0.55', text: 'Black castles into the 150 Attack.', tip: 'White castles queenside and attacks!' },
+          { san: 'O-O-O', eval: '+0.60', text: 'King is safe on c1, rooks are connected, and Bh6 + h4-h5 is ready to roll.', tip: 'White has an effortless, thematic kingside attack.' }
+        ]
+      },
+      {
+        id: 'queenside-castle-plan',
+        category: 'Middlegame Attacking Blueprint',
+        title: 'Qd2 + O-O-O + Bh6 Battery Plan',
+        tag: 'Model Plan',
+        evalStart: '+0.40 Attacking',
+        intro: 'A model attacking game plan showing how White coordinates Qd2, O-O-O, Bh6, and h4-h5 to break through against a solid Black setup.',
+        introTip: 'Trading Black’s fianchettoed g7-bishop via Bh6 removes the key defender of Black’s dark squares.',
+        moves: [
+          { san: 'd4', eval: '+0.25', text: 'Central pawn.', tip: 'Opening.' },
+          { san: 'd5', eval: '+0.25', text: 'Central pawn.', tip: 'Opening.' },
+          { san: 'Nc3', eval: '+0.20', text: 'Jobava knight.', tip: 'Opening.' },
+          { san: 'Nf6', eval: '+0.20', text: 'Kingside knight.', tip: 'Opening.' },
+          { san: 'Bf4', eval: '+0.20', text: 'Dark-squared bishop.', tip: 'Opening.' },
+          { san: 'g6', eval: '+0.45', text: 'Fianchetto setup.', tip: 'Target on g6.' },
+          { san: 'Qd2', eval: '+0.45', text: 'Immediate battery! White sets up Bh6 and prepares long castling without even needing e3 first.', tip: 'Ultra-aggressive modern treatment.' },
+          { san: 'Bg7', eval: '+0.45', text: 'Black develops the bishop.', tip: 'Expected.' },
+          { san: 'O-O-O', eval: '+0.50', text: 'White castles queenside on move 8! The d1-rook immediately supports the d-file.', tip: 'Opposite-side castling race begins.' },
+          { san: 'O-O', eval: '+0.55', text: 'Black castles kingside.', tip: 'Now White executes the signature bishop trade.' },
+          { san: 'Bh6', eval: '+0.60', text: 'Offering the trade of Black’s best defender. Once g7 is gone, Black’s dark squares collapse.', tip: 'Follow up with h4-h5 and f3-g4.' },
+          { san: 'c6', eval: '+0.65', text: 'Black tries to build queenside counterplay with ...b5.', tip: 'White is faster on the kingside!' },
+          { san: 'h4', eval: '+0.75', text: 'Launching the h-pawn storm! White’s attack lands first with decisive force.', tip: 'After Bxg7 Kxg7 h5, the h-file opens directly onto Black’s king.' }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 4. APPLICATION STATE & DOM CONTROLLER
+     * =========================================================================
+     */
+    const state = {
+      currentLineIndex: 0,
+      history: [],         // Array of move objects from current game
+      viewIndex: -1,       // -1 = start pos, 0..history.length-1 = after move i
+      selectedSq: null,    // e.g. 'e2'
+      legalTargets: [],    // legal moves from selectedSq
+      flipped: false,
+      mode: 'explore',     // 'explore' | 'drill'
+      drillStreak: 0,
+      drillStep: 0,        // Expected move index in active line
+      hintMove: null,      // { fromSq, toSq }
+      pendingPromo: null   // { fromSq, toSq }
+    };
+
+    const engine = new ChessEngine();
+
+    // DOM Elements
+    const elLineList = document.getElementById('lineList');
+    const elBoard = document.getElementById('chessboard');
+    const elTurnDot = document.getElementById('turnDot');
+    const elTurnText = document.getElementById('turnText');
+    const elVariationBadge = document.getElementById('variationBadge');
+    const elMoveHistory = document.getElementById('moveHistory');
+    const elCurrentMoveTitle = document.getElementById('currentMoveTitle');
+    const elEvalBadge = document.getElementById('evalBadge');
+    const elAnnotationText = document.getElementById('annotationText');
+    const elTacticalText = document.getElementById('tacticalText');
+
+    // Drill Elements
+    const elDrillPanel = document.getElementById('drillPanel');
+    const elDrillStreak = document.getElementById('drillStreak');
+    const elDrillProgress = document.getElementById('drillProgress');
+    const elDrillFeedback = document.getElementById('drillFeedback');
+
+    /**
+     * Load a repertoire line by index
+     */
+    function loadLine(index, startDrill = false) {
+      state.currentLineIndex = index;
+      const line = REPERTOIRE_LINES[index];
+      engine.reset();
+      state.history = [];
+      state.selectedSq = null;
+      state.legalTargets = [];
+      state.hintMove = null;
+
+      for (let i = 0; i < line.moves.length; i++) {
+        const mData = line.moves[i];
+        const moveObj = engine.makeMoveBySAN(mData.san);
+        if (moveObj) {
+          state.history.push({
+            ...moveObj,
+            inBook: true,
+            annotation: mData.text,
+            tip: mData.tip,
+            eval: mData.eval
+          });
+        }
+      }
+
+      if (startDrill || state.mode === 'drill') {
+        initDrillForCurrentLine();
+      } else {
+        // Default to showing the key position (move 5 or end of line) or start
+        state.viewIndex = Math.min(4, state.history.length - 1);
+        syncEngineToView();
+        renderAll();
+      }
+    }
+
+    /**
+     * Reconstruct engine state up to state.viewIndex
+     */
+    function syncEngineToView() {
+      engine.reset();
+      for (let i = 0; i <= state.viewIndex; i++) {
+        const m = state.history[i];
+        engine.makeMoveByCoords(m.fromSq, m.toSq, m.promotion || 'Q');
+      }
+    }
+
+    /**
+     * Drill / Quiz Mode Logic
+     */
+    function initDrillForCurrentLine() {
+      const line = REPERTOIRE_LINES[state.currentLineIndex];
+      state.viewIndex = -1;
+      state.drillStep = 0;
+      state.selectedSq = null;
+      state.legalTargets = [];
+      state.hintMove = null;
+      syncEngineToView();
+
+      elDrillFeedback.className = 'drill-feedback';
+      elDrillFeedback.textContent = `Your turn as White! Play Move 1 (${line.title}).`;
+      updateDrillStats();
+      renderAll();
+    }
+
+    function updateDrillStats() {
+      const line = REPERTOIRE_LINES[state.currentLineIndex];
+      const totalWhiteMoves = Math.ceil(line.moves.length / 2);
+      const completedWhiteMoves = Math.floor((state.drillStep + 1) / 2);
+      elDrillStreak.textContent = state.drillStreak;
+      elDrillProgress.textContent = `${Math.min(completedWhiteMoves, totalWhiteMoves)} / ${totalWhiteMoves}`;
+    }
+
+    function handleDrillMoveAttempt(moveObj) {
+      const line = REPERTOIRE_LINES[state.currentLineIndex];
+      const expected = line.moves[state.drillStep];
+
+      if (!expected) return;
+
+      const cleanPlayed = moveObj.san.replace(/[+#!?]/g, '');
+      const cleanExpected = expected.san.replace(/[+#!?]/g, '');
+
+      if (cleanPlayed === cleanExpected) {
+        // Correct move!
+        state.viewIndex = state.drillStep;
+        state.drillStep++;
+        state.hintMove = null;
+        syncEngineToView();
+
+        // Check if line finished
+        if (state.drillStep >= line.moves.length) {
+          state.drillStreak++;
+          elDrillFeedback.className = 'drill-feedback success';
+          elDrillFeedback.textContent = `🎉 Line Mastered! "${expected.san}" completes this variation. Click "Next Line" to keep training!`;
+          updateDrillStats();
+          renderAll();
+          return;
+        }
+
+        // Auto-play Black's response after short delay
+        const blackReply = line.moves[state.drillStep];
+        elDrillFeedback.className = 'drill-feedback success';
+        elDrillFeedback.textContent = `✅ Correct! ${expected.san} — ${expected.tip}`;
+        updateDrillStats();
+        renderAll();
+
+        setTimeout(() => {
+          if (state.mode !== 'drill') return;
+          state.viewIndex = state.drillStep;
+          state.drillStep++;
+          syncEngineToView();
+          updateDrillStats();
+
+          if (state.drillStep >= line.moves.length) {
+            state.drillStreak++;
+            elDrillFeedback.className = 'drill-feedback success';
+            elDrillFeedback.textContent = `🎉 Line Mastered! Black replied ${blackReply.san}. Ready for the next line!`;
+            updateDrillStats();
+          } else {
+            elDrillFeedback.className = 'drill-feedback';
+            elDrillFeedback.textContent = `Black played ${blackReply.san}. Find White's next move!`;
+          }
+          renderAll();
+        }, 420);
+      } else {
+        // Incorrect move
+        state.drillStreak = 0;
+        updateDrillStats();
+        elDrillFeedback.className = 'drill-feedback error';
+        elDrillFeedback.textContent = `❌ Not quite! You played ${moveObj.san}. Hint: ${expected.tip}`;
+        syncEngineToView();
+        renderAll();
+      }
+    }
+
+    /**
+     * Handle user playing a move on the board
+     */
+    function executeUserMove(fromSq, toSq, promoChoice = null) {
+      const from = engine.sqToCoords(fromSq);
+      const piece = engine.board[from.r][from.c];
+      const to = engine.sqToCoords(toSq);
+
+      // Check pawn promotion
+      if (piece && piece[1] === 'P' && (to.r === 0 || to.r === 7) && !promoChoice) {
+        state.pendingPromo = { fromSq, toSq };
+        showPromotionModal(piece[0]);
+        return;
+      }
+
+      const snap = engine.cloneState();
+      const moveObj = engine.makeMoveByCoords(fromSq, toSq, promoChoice || 'Q');
+      if (!moveObj) return;
+
+      if (state.mode === 'drill') {
+        // Restore engine before validating against book
+        engine.restoreState(snap);
+        state.selectedSq = null;
+        state.legalTargets = [];
+        handleDrillMoveAttempt(moveObj);
+        return;
+      }
+
+      // Explore mode: check if move matches next book move
+      const nextBookMove = state.history[state.viewIndex + 1];
+      if (nextBookMove && nextBookMove.fromSq === fromSq && nextBookMove.toSq === toSq &&
+          (!nextBookMove.promotion || nextBookMove.promotion === (promoChoice || 'Q'))) {
+        state.viewIndex++;
+      } else {
+        // Branch off into free exploration
+        state.history = state.history.slice(0, state.viewIndex + 1);
+        state.history.push({
+          ...moveObj,
+          inBook: false,
+          annotation: `Free exploration move (${moveObj.san}). You stepped off the main repertoire line to test an alternative continuation.`,
+          tip: 'Click "Reset Line" or select a move in the list to return to the core Jobava London theory.',
+          eval: 'Analysis'
+        });
+        state.viewIndex = state.history.length - 1;
+      }
+
+      state.selectedSq = null;
+      state.legalTargets = [];
+      state.hintMove = null;
+      renderAll();
+    }
+
+    function showPromotionModal(color) {
+      const overlay = document.getElementById('promoOverlay');
+      const choices = document.getElementById('promoChoices');
+      choices.innerHTML = '';
+      for (const p of ['Q', 'R', 'B', 'N']) {
+        const btn = document.createElement('button');
+        btn.className = 'promo-choice';
+        btn.innerHTML = PIECE_SVGS[color + p];
+        btn.onclick = () => {
+          overlay.classList.remove('active');
+          const { fromSq, toSq } = state.pendingPromo;
+          state.pendingPromo = null;
+          executeUserMove(fromSq, toSq, p);
+        };
+        choices.appendChild(btn);
+      }
+      overlay.classList.add('active');
+    }
+
+    /**
+     * Render Functions
+     */
+    function renderLineSidebar() {
+      elLineList.innerHTML = '';
+      let lastCategory = '';
+
+      REPERTOIRE_LINES.forEach((line, idx) => {
+        if (line.category !== lastCategory) {
+          lastCategory = line.category;
+          const label = document.createElement('div');
+          label.className = 'line-group-label';
+          label.textContent = line.category;
+          elLineList.appendChild(label);
+        }
+
+        const btn = document.createElement('button');
+        btn.className = 'line-item' + (idx === state.currentLineIndex ? ' active' : '');
+        const previewMoves = line.moves
+          .slice(0, 8)
+          .map((m, i) => (i % 2 === 0 ? `${Math.floor(i / 2) + 1}.${m.san}` : m.san))
+          .join(' ');
+
+        btn.innerHTML = `
+          <div class="line-item-top">
+            <span class="line-name">${line.title}</span>
+            <span class="line-tag">${line.tag}</span>
+          </div>
+          <div class="line-moves-preview">${previewMoves}...</div>
+        `;
+        btn.onclick = () => loadLine(idx, state.mode === 'drill');
+        elLineList.appendChild(btn);
+      });
+    }
+
+    function renderBoard() {
+      elBoard.innerHTML = '';
+      const lastMove = state.viewIndex >= 0 ? state.history[state.viewIndex] : null;
+      const inCheckColor = engine.isInCheck(engine.turn) ? engine.turn : null;
+      const kingSq = inCheckColor ? engine.findKing(inCheckColor) : null;
+
+      for (let i = 0; i < 64; i++) {
+        const visualRow = Math.floor(i / 8);
+        const visualCol = i % 8;
+        const r = state.flipped ? 7 - visualRow : visualRow;
+        const c = state.flipped ? 7 - visualCol : visualCol;
+
+        const sqName = engine.coordsToSq(r, c);
+        const isLight = (r + c) % 2 === 0;
+        const piece = engine.board[r][c];
+
+        const sqEl = document.createElement('div');
+        sqEl.className = `square ${isLight ? 'light' : 'dark'}`;
+        sqEl.dataset.sq = sqName;
+
+        if (lastMove && (lastMove.fromSq === sqName || lastMove.toSq === sqName)) {
+          sqEl.classList.add('last-move');
+        }
+        if (state.selectedSq === sqName) {
+          sqEl.classList.add('selected');
+        }
+        if (state.hintMove) {
+          if (state.hintMove.fromSq === sqName) sqEl.classList.add('hint-from');
+          if (state.hintMove.toSq === sqName) sqEl.classList.add('hint-to');
+        }
+        if (kingSq && kingSq.r === r && kingSq.c === c) {
+          sqEl.classList.add('in-check');
+        }
+
+        // Coordinates on outer edges
+        if (visualCol === 0) {
+          const rankSpan = document.createElement('span');
+          rankSpan.className = 'coord-rank';
+          rankSpan.textContent = 8 - r;
+          sqEl.appendChild(rankSpan);
+        }
+        if (visualRow === 7) {
+          const fileSpan = document.createElement('span');
+          fileSpan.className = 'coord-file';
+          fileSpan.textContent = String.fromCharCode(97 + c);
+          sqEl.appendChild(fileSpan);
+        }
+
+        // Piece SVG
+        if (piece) {
+          sqEl.insertAdjacentHTML('beforeend', PIECE_SVGS[piece]);
+        }
+
+        // Legal target markers
+        const targetMove = state.legalTargets.find(m => m.to.r === r && m.to.c === c);
+        if (targetMove) {
+          const marker = document.createElement('div');
+          marker.className = piece ? 'legal-capture' : 'legal-dot';
+          sqEl.appendChild(marker);
+        }
+
+        sqEl.onclick = () => onSquareClick(sqName);
+        elBoard.appendChild(sqEl);
+      }
+    }
+
+    function onSquareClick(sqName) {
+      // In drill mode, only allow White moves when it is White's turn
+      if (state.mode === 'drill' && engine.turn !== 'w') return;
+
+      // If clicking a legal target square, execute move
+      const targetCoords = engine.sqToCoords(sqName);
+      const isTarget = state.legalTargets.some(m => m.to.r === targetCoords.r && m.to.c === targetCoords.c);
+      if (state.selectedSq && isTarget) {
+        executeUserMove(state.selectedSq, sqName);
+        return;
+      }
+
+      // Select own piece
+      const piece = engine.board[targetCoords.r][targetCoords.c];
+      if (piece && piece[0] === engine.turn) {
+        if (state.selectedSq === sqName) {
+          state.selectedSq = null;
+          state.legalTargets = [];
+        } else {
+          state.selectedSq = sqName;
+          const allLegal = engine.getLegalMoves(engine.turn);
+          state.legalTargets = allLegal.filter(m => m.from.r === targetCoords.r && m.from.c === targetCoords.c);
+        }
+      } else {
+        state.selectedSq = null;
+        state.legalTargets = [];
+      }
+
+      renderBoard();
+    }
+
+    function renderMoveHistory() {
+      elMoveHistory.innerHTML = '';
+
+      // Start chip
+      const startChip = document.createElement('button');
+      startChip.className = 'move-chip' + (state.viewIndex === -1 ? ' active' : '');
+      startChip.textContent = 'Start';
+      startChip.onclick = () => {
+        if (state.mode === 'drill') return;
+        state.viewIndex = -1;
+        state.selectedSq = null;
+        state.legalTargets = [];
+        syncEngineToView();
+        renderAll();
+      };
+      elMoveHistory.appendChild(startChip);
+
+      // In drill mode, only reveal moves up to viewIndex
+      const maxVisible = state.mode === 'drill' ? state.viewIndex : state.history.length - 1;
+
+      for (let i = 0; i <= maxVisible; i++) {
+        const m = state.history[i];
+        if (i % 2 === 0) {
+          const num = document.createElement('span');
+          num.className = 'move-num';
+          num.textContent = `${Math.floor(i / 2) + 1}.`;
+          elMoveHistory.appendChild(num);
+        }
+
+        const chip = document.createElement('button');
+        chip.className = 'move-chip' +
+          (i === state.viewIndex ? ' active' : '') +
+          (!m.inBook ? ' off-book' : '');
+        chip.textContent = m.san;
+        chip.onclick = () => {
+          if (state.mode === 'drill') return;
+          state.viewIndex = i;
+          state.selectedSq = null;
+          state.legalTargets = [];
+          syncEngineToView();
+          renderAll();
+        };
+        elMoveHistory.appendChild(chip);
+      }
+
+      // Auto-scroll active chip into view
+      const activeEl = elMoveHistory.querySelector('.move-chip.active');
+      if (activeEl) {
+        activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    }
+
+    function renderCommentary() {
+      const line = REPERTOIRE_LINES[state.currentLineIndex];
+      elVariationBadge.textContent = line.title;
+
+      // Turn status
+      const isWhite = engine.turn === 'w';
+      elTurnDot.className = `turn-dot ${isWhite ? 'white' : 'black'}`;
+      const legalCount = engine.getLegalMoves(engine.turn).length;
+      if (legalCount === 0) {
+        elTurnText.textContent = engine.isInCheck(engine.turn)
+          ? `Checkmate! ${isWhite ? 'Black' : 'White'} wins`
+          : 'Stalemate';
+      } else {
+        elTurnText.textContent = `${isWhite ? 'White' : 'Black'} to move` +
+          (engine.isInCheck(engine.turn) ? ' (Check!)' : '');
+      }
+
+      // Navigation buttons
+      const disableNav = state.mode === 'drill';
+      document.getElementById('btnStart').disabled = disableNav || state.viewIndex <= -1;
+      document.getElementById('btnPrev').disabled = disableNav || state.viewIndex <= -1;
+      document.getElementById('btnNext').disabled = disableNav || state.viewIndex >= state.history.length - 1;
+      document.getElementById('btnEnd').disabled = disableNav || state.viewIndex >= state.history.length - 1;
+
+      if (state.viewIndex === -1) {
+        elCurrentMoveTitle.textContent = `Starting Position — ${line.title}`;
+        elEvalBadge.textContent = line.evalStart;
+        elAnnotationText.textContent = line.intro;
+        elTacticalText.textContent = line.introTip;
+      } else {
+        const m = state.history[state.viewIndex];
+        const moveNumStr = `${Math.floor(state.viewIndex / 2) + 1}${state.viewIndex % 2 === 0 ? '.' : '...'} ${m.san}`;
+        elCurrentMoveTitle.textContent = moveNumStr;
+        elEvalBadge.textContent = m.eval;
+        elAnnotationText.textContent = state.mode === 'drill' && state.drillStep < line.moves.length
+          ? 'Make your move on the board! Strategic commentary unlocks as you complete each step.'
+          : m.annotation;
+        elTacticalText.textContent = m.tip;
+      }
+    }
+
+    function renderAll() {
+      renderLineSidebar();
+      renderBoard();
+      renderMoveHistory();
+      renderCommentary();
+    }
+
+    /**
+     * =========================================================================
+     * 5. EVENT LISTENERS & KEYBOARD SHORTCUTS
+     * =========================================================================
+     */
+    document.getElementById('btnStart').onclick = () => {
+      state.viewIndex = -1;
+      state.selectedSq = null;
+      state.legalTargets = [];
+      syncEngineToView();
+      renderAll();
+    };
+
+    document.getElementById('btnPrev').onclick = () => {
+      if (state.viewIndex > -1) {
+        state.viewIndex--;
+        state.selectedSq = null;
+        state.legalTargets = [];
+        syncEngineToView();
+        renderAll();
+      }
+    };
+
+    document.getElementById('btnNext').onclick = () => {
+      if (state.viewIndex < state.history.length - 1) {
+        state.viewIndex++;
+        state.selectedSq = null;
+        state.legalTargets = [];
+        syncEngineToView();
+        renderAll();
+      }
+    };
+
+    document.getElementById('btnEnd').onclick = () => {
+      state.viewIndex = state.history.length - 1;
+      state.selectedSq = null;
+      state.legalTargets = [];
+      syncEngineToView();
+      renderAll();
+    };
+
+    document.getElementById('btnFlip').onclick = () => {
+      state.flipped = !state.flipped;
+      renderBoard();
+    };
+
+    document.getElementById('btnResetLine').onclick = () => {
+      loadLine(state.currentLineIndex, state.mode === 'drill');
+    };
+
+    // Mode Switching
+    const btnModeExplore = document.getElementById('btnModeExplore');
+    const btnModeDrill = document.getElementById('btnModeDrill');
+
+    btnModeExplore.onclick = () => {
+      state.mode = 'explore';
+      btnModeExplore.classList.add('active');
+      btnModeDrill.classList.remove('active');
+      elDrillPanel.classList.remove('visible');
+      state.hintMove = null;
+      loadLine(state.currentLineIndex, false);
+    };
+
+    btnModeDrill.onclick = () => {
+      state.mode = 'drill';
+      btnModeDrill.classList.add('active');
+      btnModeExplore.classList.remove('active');
+      elDrillPanel.classList.add('visible');
+      loadLine(state.currentLineIndex, true);
+    };
+
+    // Drill Controls
+    document.getElementById('btnDrillHint').onclick = () => {
+      const expected = state.history[state.drillStep];
+      if (expected) {
+        state.hintMove = { fromSq: expected.fromSq, toSq: expected.toSq };
+        elDrillFeedback.className = 'drill-feedback';
+        elDrillFeedback.textContent = `💡 Hint: Move the piece on ${expected.fromSq.toUpperCase()} to ${expected.toSq.toUpperCase()}.`;
+        renderBoard();
+      }
+    };
+
+    document.getElementById('btnDrillRestart').onclick = () => {
+      initDrillForCurrentLine();
+    };
+
+    document.getElementById('btnDrillNextLine').onclick = () => {
+      const nextIdx = (state.currentLineIndex + 1) % REPERTOIRE_LINES.length;
+      loadLine(nextIdx, true);
+    };
+
+    // Keyboard arrow navigation in Explore mode
+    document.addEventListener('keydown', (e) => {
+      if (state.mode !== 'explore') return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        document.getElementById('btnPrev').click();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        document.getElementById('btnNext').click();
+      }
+    });
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLine(0, false);
+    });
+  </script>
+</body>
+</html>
