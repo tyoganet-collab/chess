@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Roque au Jeu d'Échecs - Guide Interactif</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        chess: {
+                            dark: '#1e293b',
+                            light: '#f8fafc',
+                            boardDark: '#b58863',
+                            boardLight: '#f0d9b5',
+                            highlight: '#769656',
+                            highlightRange: 'rgba(186, 202, 68, 0.64)',
+                            amber: '#d97706',
+                            wood: '#8d5524'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .chess-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            aspect-ratio: 1 / 1;
+        }
+
+        .board-square {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .square-light {
+            background-color: #f0d9b5;
+            color: #b58863;
+        }
+
+        .square-dark {
+            background-color: #b58863;
+            color: #f0d9b5;
+        }
+
+        .piece-glyph {
+            font-size: clamp(1.8rem, 5vw, 3.2rem);
+            line-height: 1;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            z-index: 10;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .highlight-path {
+            background-color: rgba(217, 119, 6, 0.45) !important;
+        }
+
+        .highlight-danger {
+            background-color: rgba(220, 38, 38, 0.45) !important;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .step-pulse {
+            animation: pulse-step 1.5s infinite;
+        }
+
+        @keyframes pulse-step {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.85; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+    <header class="sticky top-0 z-50 glass-card shadow-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <span class="text-3xl text-amber-600 dark:text-amber-500">🏰</span>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold font-serif tracking-tight text-slate-900 dark:text-white">
+                        Le Roque au Jeu d'Échecs
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Guide complet & démonstrateur interactif</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-4">
+                <button id="themeToggleBtn" onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:ring-2 hover:ring-amber-500 transition-all" title="Changer le thème">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <section class="mb-10 text-center max-w-3xl mx-auto">
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 mb-3 inline-block">
+                Coup Spécial Unique
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-3">
+                Mettez votre Roi à l'abri et activez votre Tour
+            </h2>
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+                Le **Roque** est le seul coup aux échecs qui permet de déplacer **deux pièces en un seul tour** : le Roi et l'une des deux Tours. C'est le moyen le plus rapide de protéger votre souverain tout en développant votre tour vers le centre.
+            </p>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
+            
+            <!-- Simulator Control Panel (5 cols) -->
+            <div class="lg:col-span-5 order-2 lg:order-1">
+                <div class="glass-card rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                    <h3 class="text-xl font-bold font-serif text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-chess-king text-amber-500"></i> Choisir le Type de Roque
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">
+                        Cliquez sur un des boutons ci-dessous pour lancer l'animation pas-à-pas du déplacement sur l'échiquier.
+                    </p>
+
+                    <!-- Interactive Buttons -->
+                    <div class="space-y-3 mb-6">
+                        <button id="btnPetitRoque" onclick="triggerCastle('kingside')" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-500 bg-white/50 dark:bg-slate-800/50 hover:bg-amber-500/10 transition-all group">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400">
+                                    🏰 Petit Roque (O-O)
+                                </span>
+                                <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">Côté Roi</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400">
+                                Le Roi se déplace de **2 cases vers la droite** (e1 ➔ g1) et la Tour saute au-dessus (h1 ➔ f1).
+                            </p>
+                        </button>
+
+                        <button id="btnGrandRoque" onclick="triggerCastle('queenside')" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-500 bg-white/50 dark:bg-slate-800/50 hover:bg-amber-500/10 transition-all group">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400">
+                                    🏰 Grand Roque (O-O-O)
+                                </span>
+                                <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">Côté Dame</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400">
+                                Le Roi se déplace de **2 cases vers la gauche** (e1 ➔ c1) et la Tour saute au-dessus (a1 ➔ d1).
+                            </p>
+                        </button>
+                    </div>
+
+                    <!-- Step-by-Step Explanation Banner -->
+                    <div id="stepBanner" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200 min-h-[90px] flex items-center">
+                        <div>
+                            <span class="font-bold text-amber-700 dark:text-amber-400 block mb-1" id="stepTitle">
+                                💡 État Initial
+                            </span>
+                            <span id="stepText">
+                                Cliquez sur l'un des types de roque ci-dessus pour observer la séquence complète de déplacement.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chessboard Display (7 cols) -->
+            <div class="lg:col-span-7 order-1 lg:order-2 flex flex-col items-center">
+                <div class="w-full max-w-md lg:max-w-xl glass-card p-4 sm:p-6 rounded-2xl shadow-xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-gamepad text-amber-500"></i>
+                            <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100">Simulateur de Roque</h3>
+                        </div>
+                        <button onclick="resetBoard()" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 transition-colors font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i> Réinitialiser
+                        </button>
+                    </div>
+
+                    <!-- The Chessboard -->
+                    <div class="relative w-full rounded-lg overflow-hidden border-2 border-slate-700 dark:border-slate-600 shadow-2xl">
+                        <div id="chessboard" class="chess-grid w-full">
+                            <!-- Squares dynamically rendered -->
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="mt-4 flex flex-wrap justify-between items-center text-xs text-slate-500 dark:text-slate-400 px-1 gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full bg-amber-500"></span> Trajectoire du Roi
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full bg-blue-500"></span> Saut de la Tour
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full bg-red-500/60"></span> Case d'Attaque (Échec)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="mt-12 mb-16">
+            <div class="border-t border-slate-200 dark:border-slate-800 pt-10">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <h3 class="text-2xl sm:text-3xl font-bold font-serif text-slate-900 dark:text-white mb-2">
+                        Les 5 Règles Obligatoires du Roque
+                    </h3>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm">
+                        Le roque est un privilège stratégique soumis à des conditions strictes.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Rule 1 -->
+                    <div class="glass-card rounded-2xl p-6 shadow-sm border-l-4 border-l-amber-500 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Règle n°1</span>
+                                <span class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">1</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Aucun déplacement antérieur</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Le **Roi** et la **Tour** concernée ne doivent jamais avoir bougé de la partie. Même si une pièce revient sur sa case initiale, le droit au roque est définitivement perdu.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Rule 2 -->
+                    <div class="glass-card rounded-2xl p-6 shadow-sm border-l-4 border-l-amber-500 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Règle n°2</span>
+                                <span class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">2</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Trajectoire totalement libre</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Toutes les cases situées entre le Roi et la Tour doivent être **entièrement vides**. Aucune pièce alliée ou ennemie ne peut s'y trouver.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Rule 3 -->
+                    <div class="glass-card rounded-2xl p-6 shadow-sm border-l-4 border-l-amber-500 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Règle n°3</span>
+                                <span class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">3</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Pas de Roque sous l'Échec</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Le Roi ne peut pas roquer s'il est **actuellement en échec** (attaqué par une pièce adverse). Il doit d'abord parer l'échec.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Rule 4 -->
+                    <div class="glass-card rounded-2xl p-6 shadow-sm border-l-4 border-l-amber-500 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Règle n°4</span>
+                                <span class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">4</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Pas de case traversée sous attaque</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Le Roi ne peut traverser ni s'arrêter sur une case **contrôlée par une pièce ennemie**. (Note : La Tour peut traverser une case contrôlée lors du Grand Roque !).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Rule 5 -->
+                    <div class="glass-card rounded-2xl p-6 shadow-sm border-l-4 border-l-amber-500 flex flex-col justify-between md:col-span-2 lg:col-span-2">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Règle n°5 (Règle de Touché-Joué)</span>
+                                <span class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">5</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Toucher le ROI en PREMIER</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                En compétition physique, vous devez **toujours saisir votre Roi en premier** et le déplacer de deux cases, puis déplacer la Tour. Si vous touchez d'abord la Tour, votre adversaire peut exiger que vous jouiez un coup de Tour simple !
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-lg">
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-chess-rook text-amber-500"></i> Pourquoi et quand faut-il roquer ?
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
+                <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mt-1">
+                            <i class="fa-solid fa-shield-halved text-lg"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 dark:text-white text-base">1. Mettre le Roi en sécurité</h4>
+                            <p class="text-slate-600 dark:text-slate-300 mt-1">
+                                En début de partie, les pions centraux (e et d) s'avancent et ouvrent des lignes. Un Roi resté au centre (en e1/e8) devient une cible facile. En roquant, le Roi se cache confortablement derrière le bouclier de ses trois pions (f, g, h ou a, b, c).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="p-2 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 mt-1">
+                            <i class="fa-solid fa-bolt text-lg"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 dark:text-white text-base">2. Activer la Tour</h4>
+                            <p class="text-slate-600 dark:text-slate-300 mt-1">
+                                La Tour commence coincée dans l'angle du plateau. Le roque la ramène instantanément sur les colonnes centrales (f1/d1), prête à contrôler l'échiquier et à soutenir vos attaques.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-900/60 p-5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-clock"></i> Conseils de Timing
+                        </h4>
+                        <ul class="space-y-2 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                            <li class="flex items-start gap-2">
+                                <span class="text-amber-500 font-bold">•</span>
+                                <span>**Roquez tôt** : Dans 90% des parties, roquer dans les 10 premiers coups est le meilleur réflexe.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-amber-500 font-bold">•</span>
+                                <span>**Petit vs. Grand Roque** : Le Petit Roque est plus rapide (2 pièces à sortir) et généralement plus sûr. Le Grand Roque est plus agressif et conduit souvent à des attaques féroces sur ailes opposées.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs italic text-slate-500">
+                        « Le roque est le premier pas vers une stratégie de défense solide. »
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mt-16 bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-center text-sm">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="mb-2">🏰 Guide Pédagogique du Roque aux Échecs en Français</p>
+            <p class="text-xs text-slate-500">Conçu selon les normes officielles de la FIDE • Démonstrations interactives</p>
+        </div>
+    </footer>
+
+    <script>
+        // Initial Board Setup for Castling Demo (White Pieces on row 7 -> index 7 corresponds to 1st rank)
+        // Pieces: e1 (r:7, c:4) King, a1 (r:7, c:0) Rook, h1 (r:7, c:7) Rook
+        // Enemy Attacker placed at f3 or c3 for demonstration if needed, default clean.
+
+        let boardState = {
+            king: { r: 7, c: 4, symbol: '♔' },
+            rookKingSide: { r: 7, c: 7, symbol: '♖' },
+            rookQueenSide: { r: 7, c: 0, symbol: '♖' },
+            pawns: [
+                { r: 6, c: 0 }, { r: 6, c: 1 }, { r: 6, c: 2 },
+                { r: 6, c: 5 }, { r: 6, c: 6 }, { r: 6, c: 7 }
+            ]
+        };
+
+        let isAnimating = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderChessboard();
+        });
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function resetBoard() {
+            if (isAnimating) return;
+            boardState = {
+                king: { r: 7, c: 4, symbol: '♔' },
+                rookKingSide: { r: 7, c: 7, symbol: '♖' },
+                rookQueenSide: { r: 7, c: 0, symbol: '♖' },
+                pawns: [
+                    { r: 6, c: 0 }, { r: 6, c: 1 }, { r: 6, c: 2 },
+                    { r: 6, c: 5 }, { r: 6, c: 6 }, { r: 6, c: 7 }
+                ]
+            };
+            updateBanner("💡 État Initial", "Cliquez sur l'un des types de roque pour démarrer la démonstration.");
+            renderChessboard();
+        }
+
+        function updateBanner(title, text) {
+            document.getElementById('stepTitle').innerText = title;
+            document.getElementById('stepText').innerText = text;
+        }
+
+        async function triggerCastle(type) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            // First reset board
+            resetBoard();
+            await sleep(300);
+
+            if (type === 'kingside') {
+                // PETIT ROQUE
+                updateBanner("Étape 1/2 : Déplacement du Roi", "Le Roi se déplace de DEUX cases vers la droite (de e1 vers g1).");
+                renderChessboard([{ r: 7, c: 5, color: 'path' }, { r: 7, c: 6, color: 'path' }]);
+                await sleep(1000);
+
+                // Move King to g1 (c:6)
+                boardState.king.c = 6;
+                renderChessboard([{ r: 7, c: 6, color: 'path' }]);
+                await sleep(800);
+
+                updateBanner("Étape 2/2 : Saut de la Tour", "La Tour saute au-dessus du Roi et se place à ses côtés (de h1 vers f1).");
+                renderChessboard([{ r: 7, c: 5, color: 'rookPath' }]);
+                await sleep(1000);
+
+                // Move Rook to f1 (c:5)
+                boardState.rookKingSide.c = 5;
+                renderChessboard();
+                updateBanner("✅ Petit Roque Effectué (O-O) !", "Le Roi est en sécurité en g1 derrière ses pions, et la Tour est active en f1 !");
+
+            } else if (type === 'queenside') {
+                // GRAND ROQUE
+                updateBanner("Étape 1/2 : Déplacement du Roi", "Le Roi se déplace de DEUX cases vers la gauche (de e1 vers c1).");
+                renderChessboard([{ r: 7, c: 3, color: 'path' }, { r: 7, c: 2, color: 'path' }]);
+                await sleep(1000);
+
+                // Move King to c1 (c:2)
+                boardState.king.c = 2;
+                renderChessboard([{ r: 7, c: 2, color: 'path' }]);
+                await sleep(800);
+
+                updateBanner("Étape 2/2 : Saut de la Tour", "La Tour saute par-dessus le Roi pour se placer en d1.");
+                renderChessboard([{ r: 7, c: 3, color: 'rookPath' }]);
+                await sleep(1000);
+
+                // Move Rook to d1 (c:3)
+                boardState.rookQueenSide.c = 3;
+                renderChessboard();
+                updateBanner("✅ Grand Roque Effectué (O-O-O) !", "Le Roi est protégé en c1 et la Tour occupe immédiatement la colonne centrale d1 !");
+            }
+
+            isAnimating = false;
+        }
+
+        function renderChessboard(highlights = []) {
+            const board = document.getElementById('chessboard');
+            board.innerHTML = '';
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const isLight = (r + c) % 2 === 0;
+                    const square = document.createElement('div');
+                    square.className = `board-square ${isLight ? 'square-light' : 'square-dark'}`;
+
+                    // Notation Labels
+                    if (c === 0) {
+                        const rankLabel = document.createElement('span');
+                        rankLabel.className = 'absolute top-0.5 left-1 text-[10px] font-bold opacity-60';
+                        rankLabel.innerText = 8 - r;
+                        square.appendChild(rankLabel);
+                    }
+                    if (r === 7) {
+                        const fileLabel = document.createElement('span');
+                        fileLabel.className = 'absolute bottom-0.5 right-1 text-[10px] font-bold opacity-60';
+                        fileLabel.innerText = String.fromCharCode(97 + c);
+                        square.appendChild(fileLabel);
+                    }
+
+                    // Highlight paths
+                    const h = highlights.find(item => item.r === r && item.c === c);
+                    if (h) {
+                        if (h.color === 'path') square.classList.add('highlight-path');
+                        if (h.color === 'rookPath') square.style.backgroundColor = 'rgba(59, 130, 246, 0.45)';
+                    }
+
+                    // Render King
+                    if (boardState.king.r === r && boardState.king.c === c) {
+                        const kSpan = document.createElement('span');
+                        kSpan.className = 'piece-glyph text-amber-900 dark:text-amber-100 font-bold';
+                        kSpan.innerText = boardState.king.symbol;
+                        square.appendChild(kSpan);
+                    }
+
+                    // Render Kingside Rook
+                    if (boardState.rookKingSide.r === r && boardState.rookKingSide.c === c) {
+                        const rSpan = document.createElement('span');
+                        rSpan.className = 'piece-glyph text-amber-900 dark:text-amber-100 font-bold';
+                        rSpan.innerText = boardState.rookKingSide.symbol;
+                        square.appendChild(rSpan);
+                    }
+
+                    // Render Queenside Rook
+                    if (boardState.rookQueenSide.r === r && boardState.rookQueenSide.c === c) {
+                        const rSpan = document.createElement('span');
+                        rSpan.className = 'piece-glyph text-amber-900 dark:text-amber-100 font-bold';
+                        rSpan.innerText = boardState.rookQueenSide.symbol;
+                        square.appendChild(rSpan);
+                    }
+
+                    // Render Pawns
+                    if (boardState.pawns.some(p => p.r === r && p.c === c)) {
+                        const pSpan = document.createElement('span');
+                        pSpan.className = 'piece-glyph text-amber-900 dark:text-amber-100 opacity-90';
+                        pSpan.innerText = '♙';
+                        square.appendChild(pSpan);
+                    }
+
+                    board.appendChild(square);
+                }
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>

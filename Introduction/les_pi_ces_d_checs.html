@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Pièces d'Échecs - Guide Interactif</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        chess: {
+                            dark: '#1e293b',
+                            light: '#f8fafc',
+                            boardDark: '#b58863',
+                            boardLight: '#f0d9b5',
+                            highlight: '#769656',
+                            highlightRange: 'rgba(186, 202, 68, 0.64)',
+                            amber: '#d97706',
+                            wood: '#8d5524'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .chess-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            aspect-ratio: 1 / 1;
+        }
+
+        .board-square {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .square-light {
+            background-color: #f0d9b5;
+            color: #b58863;
+        }
+
+        .square-dark {
+            background-color: #b58863;
+            color: #f0d9b5;
+        }
+
+        .move-indicator {
+            position: absolute;
+            width: 32%;
+            height: 32%;
+            background-color: rgba(20, 83, 45, 0.45);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: pulse-ring 2s infinite;
+        }
+
+        .capture-indicator {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            border: 4px solid rgba(220, 38, 38, 0.65);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .piece-origin {
+            background-color: rgba(234, 179, 8, 0.6) !important;
+        }
+
+        .piece-glyph {
+            font-size: clamp(1.8rem, 5vw, 3.2rem);
+            line-height: 1;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.15s ease;
+        }
+
+        .piece-glyph:hover {
+            transform: scale(1.15);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-50 glass-card shadow-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center gap-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl sm:text-3xl text-amber-600 dark:text-amber-500">♟</span>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-bold font-serif tracking-tight text-slate-900 dark:text-white"
+                        data-i18n="headerTitle">
+                        Les Pièces d'Échecs
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block"
+                       data-i18n="headerSubtitle">
+                        Guide interactif du mouvement des pièces
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controls (Bilingual FR / EN Switcher & Theme Toggle) -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <div class="flex items-center bg-slate-200 dark:bg-slate-800 p-1 rounded-xl border border-slate-300 dark:border-slate-700" role="group" aria-label="Language Switcher">
+                    <button id="btn-fr" type="button" onclick="setLanguage('fr')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer">
+                        FR
+                    </button>
+                    <button id="btn-en" type="button" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+                        EN
+                    </button>
+                </div>
+
+                <button id="themeToggleBtn" type="button" onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:ring-2 hover:ring-amber-500 transition-all cursor-pointer" title="Changer le thème / Toggle theme" aria-label="Toggle theme">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Hero Section -->
+        <section class="mb-10 text-center max-w-3xl mx-auto">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-3"
+                data-i18n="heroTitle">
+                Apprenez à maîtriser l'échiquier
+            </h2>
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300"
+               data-i18n="heroSubtitle">
+                Chaque pièce possède sa propre valeur stratégique et sa façon unique de se déplacer. 
+                Cliquez sur une pièce pour afficher son guide détaillé et tester ses mouvements directement sur l'échiquier interactif !
+            </p>
+        </section>
+
+        <!-- Piece Tabs -->
+        <section class="mb-8">
+            <div id="pieceTabs" class="flex flex-wrap justify-center gap-2 sm:gap-3">
+                <!-- Tabs rendered dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- Interactive Guide & Board Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
+            
+            <!-- Left Column: Piece Details Card (5 cols) -->
+            <div class="lg:col-span-5 order-2 lg:order-1">
+                <div id="pieceDetailCard" class="glass-card rounded-2xl p-6 shadow-xl relative overflow-hidden transition-all duration-300">
+                    <!-- Dynamic details inserted by JS -->
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive Chessboard Simulator (7 cols) -->
+            <div class="lg:col-span-7 order-1 lg:order-2 flex flex-col items-center">
+                <div class="w-full max-w-md lg:max-w-xl glass-card p-4 sm:p-6 rounded-2xl shadow-xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-gamepad text-amber-500"></i>
+                            <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100"
+                                data-i18n="simTitle">
+                                Démonstrateur de Déplacement
+                            </h3>
+                        </div>
+                        <button type="button" onclick="resetBoardPosition()" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 transition-colors font-medium flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span data-i18n="btnReset">Réinitialiser</span>
+                        </button>
+                    </div>
+
+                    <!-- The Chessboard -->
+                    <div class="relative w-full rounded-lg overflow-hidden border-2 border-slate-700 dark:border-slate-600 shadow-2xl">
+                        <div id="chessboard" class="chess-grid w-full">
+                            <!-- Squares dynamically rendered -->
+                        </div>
+                    </div>
+
+                    <!-- Board Info/Legend -->
+                    <div class="mt-4 flex flex-wrap justify-between items-center text-xs text-slate-500 dark:text-slate-400 px-1 gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full bg-emerald-600/60"></span>
+                            <span data-i18n="legendMove">Mouvement possible</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full border-2 border-red-500"></span>
+                            <span data-i18n="legendCapture">Capture possible</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full bg-yellow-500"></span>
+                            <span data-i18n="legendCurrent">Position actuelle</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Grid of All Pieces -->
+        <section class="mt-16">
+            <div class="border-t border-slate-200 dark:border-slate-800 pt-10 mb-8">
+                <h3 class="text-2xl font-bold font-serif text-slate-900 dark:text-white mb-2 text-center"
+                    data-i18n="summaryTitle">
+                    Toutes les Pièces en un Coup d'Œil
+                </h3>
+                <p class="text-center text-slate-600 dark:text-slate-400 text-sm max-w-2xl mx-auto mb-8"
+                   data-i18n="summarySubtitle">
+                    Découvrez la hiérarchie, la valeur en points et les caractéristiques fondamentales des 6 pièces du jeu d'échecs.
+                </p>
+
+                <!-- Cards Grid -->
+                <div id="allPiecesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Cards populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Special Rules Section -->
+        <section class="mt-12 glass-card rounded-2xl p-6 sm:p-8 shadow-lg">
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-graduation-cap text-amber-500"></i>
+                <span data-i18n="specialRulesTitle">Règles Spéciales Importantes</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <h4 class="font-bold text-amber-600 dark:text-amber-400 mb-1" data-i18n="ruleCastlingTitle">
+                        🏰 Le Roque (King Side / Queen Side)
+                    </h4>
+                    <p class="text-slate-600 dark:text-slate-300" data-i18n-html="ruleCastlingDesc">
+                        Mouvement spécial combinant le <strong>Roi</strong> et une <strong>Tour</strong>. Il permet d'abriter le roi et d'activer la tour en un seul coup, à condition qu'aucune des deux pièces n'ait déjà bougé.
+                    </p>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <h4 class="font-bold text-amber-600 dark:text-amber-400 mb-1" data-i18n="ruleEnPassantTitle">
+                        ⚡ La Prise en Passant
+                    </h4>
+                    <p class="text-slate-600 dark:text-slate-300" data-i18n-html="ruleEnPassantDesc">
+                        Si un <strong>Pion</strong> avance de deux cases au premier coup et se retrouve à côté d'un pion adverse, ce dernier peut le capturer « en passant » comme s'il n'avait avancé que d'une case.
+                    </p>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <h4 class="font-bold text-amber-600 dark:text-amber-400 mb-1" data-i18n="rulePromotionTitle">
+                        👑 La Promotion du Pion
+                    </h4>
+                    <p class="text-slate-600 dark:text-slate-300" data-i18n-html="rulePromotionDesc">
+                        Lorsqu'un <strong>Pion</strong> atteint la dernière rangée opposée (8ᵉ rangée), il se transforme immédiatement en n'importe quelle autre pièce (généralement en <strong>Dame</strong>).
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-16 bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-center text-sm">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="mb-2" data-i18n="footerMain">♟ Guide Pédagogique des Pièces d'Échecs</p>
+            <p class="text-xs text-slate-500" data-i18n="footerSub">Conçu pour l'apprentissage du jeu d'échecs • Mouvements interactifs et repères visuels</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- UI TRANSLATIONS ---
+        const TRANSLATIONS = {
+            fr: {
+                pageTitle: "Les Pièces d'Échecs - Guide Interactif",
+                headerTitle: "Les Pièces d'Échecs",
+                headerSubtitle: "Guide interactif du mouvement des pièces",
+                heroTitle: "Apprenez à maîtriser l'échiquier",
+                heroSubtitle: "Chaque pièce possède sa propre valeur stratégique et sa façon unique de se déplacer. Cliquez sur une pièce pour afficher son guide détaillé et tester ses mouvements directement sur l'échiquier interactif !",
+                simTitle: "Démonstrateur de Déplacement",
+                btnReset: "Réinitialiser",
+                legendMove: "Mouvement possible",
+                legendCapture: "Capture possible",
+                legendCurrent: "Position actuelle",
+                summaryTitle: "Toutes les Pièces en un Coup d'Œil",
+                summarySubtitle: "Découvrez la hiérarchie, la valeur en points et les caractéristiques fondamentales des 6 pièces du jeu d'échecs.",
+                specialRulesTitle: "Règles Spéciales Importantes",
+                ruleCastlingTitle: "🏰 Le Roque (Petit / Grand Roque)",
+                ruleCastlingDesc: "Mouvement spécial combinant le <strong>Roi</strong> et une <strong>Tour</strong>. Il permet d'abriter le roi et d'activer la tour en un seul coup, à condition qu'aucune des deux pièces n'ait déjà bougé.",
+                ruleEnPassantTitle: "⚡ La Prise en Passant",
+                ruleEnPassantDesc: "Si un <strong>Pion</strong> avance de deux cases au premier coup et se retrouve à côté d'un pion adverse, ce dernier peut le capturer « en passant » comme s'il n'avait avancé que d'une case.",
+                rulePromotionTitle: "👑 La Promotion du Pion",
+                rulePromotionDesc: "Lorsqu'un <strong>Pion</strong> atteint la dernière rangée opposée (8ᵉ rangée), il se transforme immédiatement en n'importe quelle autre pièce (généralement en <strong>Dame</strong>).",
+                footerMain: "♟ Guide Pédagogique des Pièces d'Échecs",
+                footerSub: "Conçu pour l'apprentissage du jeu d'échecs • Mouvements interactifs et repères visuels",
+                detailAltLangLabel: "Nom Anglais :",
+                detailValuePrefix: "Valeur :",
+                detailHowItMoves: "Comment elle se déplace :",
+                detailStrategyLabel: "Conseil Stratégique :",
+                cardViewDemo: "Voir la démonstration"
+            },
+            en: {
+                pageTitle: "Chess Pieces - Interactive Guide",
+                headerTitle: "Chess Pieces",
+                headerSubtitle: "Interactive guide to piece movements",
+                heroTitle: "Learn to master the chessboard",
+                heroSubtitle: "Every piece has its own strategic value and unique way of moving. Click any piece to view its detailed guide and test its moves directly on the interactive chessboard!",
+                simTitle: "Movement Simulator",
+                btnReset: "Reset",
+                legendMove: "Legal move",
+                legendCapture: "Possible capture",
+                legendCurrent: "Current position",
+                summaryTitle: "All Chess Pieces at a Glance",
+                summarySubtitle: "Explore the hierarchy, point value, and core characteristics of all 6 chess pieces.",
+                specialRulesTitle: "Important Special Rules",
+                ruleCastlingTitle: "🏰 Castling (Kingside / Queenside)",
+                ruleCastlingDesc: "A special move combining the <strong>King</strong> and a <strong>Rook</strong>. It shelters the king and activates the rook in a single turn, provided neither piece has moved yet.",
+                ruleEnPassantTitle: "⚡ En Passant Capture",
+                ruleEnPassantDesc: "If a <strong>Pawn</strong> advances two squares on its first move and lands beside an enemy pawn, the opponent may capture it \"en passant\" as if it had moved only one square.",
+                rulePromotionTitle: "👑 Pawn Promotion",
+                rulePromotionDesc: "When a <strong>Pawn</strong> reaches the opposite back rank (8th rank), it immediately transforms into any other piece (most commonly a <strong>Queen</strong>).",
+                footerMain: "♟ Interactive Educational Guide to Chess Pieces",
+                footerSub: "Designed for learning chess • Interactive movements and visual indicators",
+                detailAltLangLabel: "French Name:",
+                detailValuePrefix: "Value:",
+                detailHowItMoves: "How it moves:",
+                detailStrategyLabel: "Strategic Tip:",
+                cardViewDemo: "View demonstration"
+            }
+        };
+
+        // --- BILINGUAL DATA STRUCTURE FOR CHESS PIECES ---
+        const CHESS_PIECES = [
+            {
+                id: 'king',
+                name: { fr: 'Roi', en: 'King' },
+                symbol: '♔',
+                symbolDark: '♚',
+                value: { fr: 'Inestimable (Infini)', en: 'Priceless (Infinite)' },
+                points: '∞',
+                badgeColor: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
+                shortDesc: {
+                    fr: "La pièce la plus importante du jeu. S’il est capturé (échec et mat), la partie est perdue.",
+                    en: "The most important piece on the board. If it is trapped (checkmate), the game is lost."
+                },
+                movementRules: {
+                    fr: [
+                        "Se déplace d'<strong>une seule case</strong> à la fois dans n'importe quelle direction (horizontale, verticale ou diagonale).",
+                        "Ne peut jamais se déplacer sur une case contrôlée par une pièce adverse (il ne peut pas se mettre lui-même en échec).",
+                        "Peut effectuer un coup spécial appelé le <strong>Roque</strong> avec une Tour si les conditions sont remplies."
+                    ],
+                    en: [
+                        "Moves <strong>one square</strong> at a time in any direction (horizontally, vertically, or diagonally).",
+                        "Can never move onto a square attacked by an enemy piece (it cannot place itself into check).",
+                        "Can perform a special move called <strong>Castling</strong> with a Rook when all conditions are met."
+                    ]
+                },
+                strategyTip: {
+                    fr: "Protégez votre Roi durant l'ouverture et le milieu de partie. En fin de partie, le Roi devient une pièce active très puissante !",
+                    en: "Keep your King sheltered during the opening and middlegame. In the endgame, the King becomes a strong active fighting piece!"
+                },
+                defaultPos: { r: 4, c: 4 }
+            },
+            {
+                id: 'queen',
+                name: { fr: 'Dame', en: 'Queen' },
+                symbol: '♕',
+                symbolDark: '♛',
+                value: { fr: '9 Points', en: '9 Points' },
+                points: '9',
+                badgeColor: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
+                shortDesc: {
+                    fr: "La pièce la plus puissante de l’échiquier. Elle combine les mouvements de la Tour et du Fou.",
+                    en: "The most powerful piece on the chessboard, combining the movements of both the Rook and the Bishop."
+                },
+                movementRules: {
+                    fr: [
+                        "Se déplace d'autant de cases libres qu'elle le souhaite dans n'importe quelle direction : <strong>horizontale, verticale ou diagonale</strong>.",
+                        "Ne peut pas sauter par-dessus d'autres pièces.",
+                        "Capture la première pièce ennemie sur sa trajectoire en occupant sa case."
+                    ],
+                    en: [
+                        "Moves any number of unobstructed squares in any straight line: <strong>horizontally, vertically, or diagonally</strong>.",
+                        "Cannot jump over other pieces.",
+                        "Captures the first enemy piece in its path by occupying its square."
+                    ]
+                },
+                strategyTip: {
+                    fr: "Évitez de sortir votre Dame trop tôt dans la partie, car elle risque d'être attaquée par des pièces de moindre valeur.",
+                    en: "Avoid bringing your Queen out too early in the game, as it can easily be chased around by lower-value enemy pieces."
+                },
+                defaultPos: { r: 3, c: 3 }
+            },
+            {
+                id: 'rook',
+                name: { fr: 'Tour', en: 'Rook' },
+                symbol: '♖',
+                symbolDark: '♜',
+                value: { fr: '5 Points', en: '5 Points' },
+                points: '5',
+                badgeColor: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+                shortDesc: {
+                    fr: "Une pièce lourde très efficace sur les colonnes et rangées ouvertes.",
+                    en: "A major piece that excels along open files and ranks."
+                },
+                movementRules: {
+                    fr: [
+                        "Se déplace en <strong>ligne droite</strong> uniquement : horizontalement ou verticalement.",
+                        "Peut parcourir autant de cases libres qu'elle le souhaite.",
+                        "Participe au coup spécial du <strong>Roque</strong> pour protéger le Roi."
+                    ],
+                    en: [
+                        "Moves in <strong>straight lines</strong> only: horizontally or vertically.",
+                        "Can travel any number of unobstructed squares along a rank or file.",
+                        "Partners with the King in the special <strong>Castling</strong> move."
+                    ]
+                },
+                strategyTip: {
+                    fr: "Placez vos Tours sur les colonnes ouvertes (sans pions) pour maximiser leur portée et leur puissance de pénétration.",
+                    en: "Place your Rooks on open files (files with no pawns) to maximize their range and penetrating power."
+                },
+                defaultPos: { r: 4, c: 3 }
+            },
+            {
+                id: 'bishop',
+                name: { fr: 'Fou', en: 'Bishop' },
+                symbol: '♗',
+                symbolDark: '♝',
+                value: { fr: '3 Points', en: '3 Points' },
+                points: '3',
+                badgeColor: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+                shortDesc: {
+                    fr: "Une pièce à longue portée qui reste toujours sur des cases de la même couleur.",
+                    en: "A long-range minor piece that remains on squares of the same color for the entire game."
+                },
+                movementRules: {
+                    fr: [
+                        "Se déplace uniquement en <strong>diagonale</strong> d'autant de cases libres qu'il le souhaite.",
+                        "Chaque joueur commence avec un Fou des cases claires et un Fou des cases foncées.",
+                        "Un Fou ne peut jamais changer la couleur des cases sur lesquelles il évolue."
+                    ],
+                    en: [
+                        "Moves exclusively along <strong>diagonals</strong> for any number of unobstructed squares.",
+                        "Each player begins with one light-squared Bishop and one dark-squared Bishop.",
+                        "A Bishop can never change the color of the squares it travels on."
+                    ]
+                },
+                strategyTip: {
+                    fr: "Les Fous sont particulièrement redoutables sur les grandes diagonales dégagées en fin de partie.",
+                    en: "Bishops are especially dangerous along long, open diagonals in open positions and endgames."
+                },
+                defaultPos: { r: 4, c: 4 }
+            },
+            {
+                id: 'knight',
+                name: { fr: 'Cavalier', en: 'Knight' },
+                symbol: '♘',
+                symbolDark: '♞',
+                value: { fr: '3 Points', en: '3 Points' },
+                points: '3',
+                badgeColor: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+                shortDesc: {
+                    fr: "La seule pièce capable de sauter par-dessus les autres pièces !",
+                    en: "The only piece on the board capable of jumping over other pieces!"
+                },
+                movementRules: {
+                    fr: [
+                        "Se déplace en forme de <strong>« L »</strong> : deux cases dans une direction (horizontale ou verticale), puis une case perpendiculairement.",
+                        "Peut <strong>sauter</strong> par-dessus toutes les pièces (alliées ou ennemies) situées sur son chemin.",
+                        "Change toujours de couleur de case à chaque saut (d'une case claire vers une foncée et inversement)."
+                    ],
+                    en: [
+                        "Moves in an <strong>\"L\" shape</strong>: two squares in one orthogonal direction (horizontal or vertical), then one square perpendicular.",
+                        "Can <strong>jump</strong> over any friendly or enemy pieces in its path.",
+                        "Always alternates square colors with every move (from a light square to a dark square and vice versa)."
+                    ]
+                },
+                strategyTip: {
+                    fr: "Le Cavalier est très agile dans les positions fermées et bloquées par de nombreux pions.",
+                    en: "The Knight thrives in closed, blocked positions where long-range pieces are hemmed in by pawns."
+                },
+                defaultPos: { r: 4, c: 3 }
+            },
+            {
+                id: 'pawn',
+                name: { fr: 'Pion', en: 'Pawn' },
+                symbol: '♙',
+                symbolDark: '♟',
+                value: { fr: '1 Point', en: '1 Point' },
+                points: '1',
+                badgeColor: 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20',
+                shortDesc: {
+                    fr: "L’âme du jeu d’échecs. Nombreux mais individuels, ils peuvent devenir redoutables.",
+                    en: "The soul of chess. Numerous yet modest individually, they can become decisive threats."
+                },
+                movementRules: {
+                    fr: [
+                        "Avance d'<strong>une case vers l'avant</strong> (ne peut jamais reculer).",
+                        "Lors de son <strong>premier déplacement</strong>, il a l'option d'avancer de <strong>deux cases</strong> d'un coup.",
+                        "Capture différemment de son déplacement : <strong>d'une case en diagonale vers l'avant</strong>.",
+                        "Peut se transformer en une autre pièce lorsqu'il atteint l'extrémité opposée (<strong>Promotion</strong>)."
+                    ],
+                    en: [
+                        "Moves straight <strong>forward one square</strong> at a time (pawns can never move backward).",
+                        "On its <strong>very first move</strong>, a pawn has the option to advance <strong>two squares</strong> forward.",
+                        "Captures differently from how it moves: <strong>one square diagonally forward</strong>.",
+                        "Promotes into a stronger piece upon reaching the opposite back rank (<strong>Promotion</strong>)."
+                    ]
+                },
+                strategyTip: {
+                    fr: "La structure des pions forme l'ossature stratégique de la partie. Ne les avancez pas sans réflexion !",
+                    en: "Your pawn structure forms the strategic backbone of the entire game. Think carefully before pushing pawns!"
+                },
+                defaultPos: { r: 5, c: 3 }
+            }
+        ];
+
+        // State Variables
+        let currentLang = 'fr';
+        let currentPieceId = 'king';
+        let currentPiecePos = { r: 4, c: 4 };
+        let simulatedObstacles = [
+            { r: 2, c: 4, color: 'enemy' },
+            { r: 4, c: 6, color: 'ally' },
+            { r: 6, c: 2, color: 'enemy' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Detect initial language from ?lang= query param or saved localStorage preference
+            const urlParams = new URLSearchParams(window.location.search);
+            const paramLang = (urlParams.get('lang') || '').toLowerCase();
+            let savedLang = '';
+            try {
+                savedLang = (localStorage.getItem('chess_app_lang') || '').toLowerCase();
+            } catch (e) {
+                // Ignore storage restrictions in sandboxed iframes
+            }
+
+            if (paramLang === 'en' || paramLang === 'fr') {
+                currentLang = paramLang;
+            } else if (savedLang === 'en' || savedLang === 'fr') {
+                currentLang = savedLang;
+            }
+
+            setLanguage(currentLang, false);
+            selectPiece('king');
+        });
+
+        // Listen for optional postMessage language synchronization from a parent container
+        window.addEventListener('message', (event) => {
+            if (event.data && typeof event.data === 'object' && event.data.type === 'setLanguage') {
+                const incoming = (event.data.lang || '').toLowerCase();
+                if (incoming === 'fr' || incoming === 'en') {
+                    setLanguage(incoming, true);
+                }
+            }
+        });
+
+        // Dark mode toggle
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Bilingual Language Switcher
+        function setLanguage(lang, rerenderViews = true) {
+            if (lang !== 'fr' && lang !== 'en') return;
+            currentLang = lang;
+            document.documentElement.lang = lang;
+
+            try {
+                localStorage.setItem('chess_app_lang', lang);
+            } catch (e) {
+                // Ignore storage errors if embedded in restricted iframe
+            }
+
+            const dict = TRANSLATIONS[lang];
+            document.title = dict.pageTitle;
+
+            // Update plain text elements
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key] !== undefined) {
+                    el.textContent = dict[key];
+                }
+            });
+
+            // Update rich HTML elements
+            document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+                const key = el.getAttribute('data-i18n-html');
+                if (dict[key] !== undefined) {
+                    el.innerHTML = dict[key];
+                }
+            });
+
+            // Update active language pill styling
+            const btnFr = document.getElementById('btn-fr');
+            const btnEn = document.getElementById('btn-en');
+            const activeClasses = ['bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
+            const inactiveClasses = ['text-slate-700', 'dark:text-slate-300', 'hover:text-slate-900', 'dark:hover:text-white'];
+
+            if (lang === 'fr') {
+                btnFr.classList.add(...activeClasses);
+                btnFr.classList.remove(...inactiveClasses);
+                btnEn.classList.remove(...activeClasses);
+                btnEn.classList.add(...inactiveClasses);
+            } else {
+                btnEn.classList.add(...activeClasses);
+                btnEn.classList.remove(...inactiveClasses);
+                btnFr.classList.remove(...activeClasses);
+                btnFr.classList.add(...inactiveClasses);
+            }
+
+            renderTabs();
+            updateTabHighlight(currentPieceId);
+            renderAllPiecesSummaryGrid();
+
+            if (rerenderViews) {
+                const activePiece = CHESS_PIECES.find(p => p.id === currentPieceId);
+                if (activePiece) {
+                    renderDetailCard(activePiece);
+                }
+            }
+        }
+
+        // Render Tabs
+        function renderTabs() {
+            const container = document.getElementById('pieceTabs');
+            container.innerHTML = CHESS_PIECES.map(piece => `
+                <button type="button" onclick="selectPiece('${piece.id}')" id="tab-${piece.id}" 
+                    class="tab-btn px-4 py-2.5 rounded-xl font-medium text-sm sm:text-base flex items-center gap-2 border transition-all duration-200 shadow-sm hover:scale-105 cursor-pointer">
+                    <span class="text-xl leading-none">${piece.symbolDark}</span>
+                    <span>${piece.name[currentLang]}</span>
+                </button>
+            `).join('');
+        }
+
+        function updateTabHighlight(pieceId) {
+            CHESS_PIECES.forEach(p => {
+                const btn = document.getElementById(`tab-${p.id}`);
+                if (!btn) return;
+                if (p.id === pieceId) {
+                    btn.className = "tab-btn px-4 py-2.5 rounded-xl font-semibold text-sm sm:text-base flex items-center gap-2 border bg-amber-500 text-white border-amber-600 shadow-md transform scale-105 cursor-pointer";
+                } else {
+                    btn.className = "tab-btn px-4 py-2.5 rounded-xl font-medium text-sm sm:text-base flex items-center gap-2 border bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer";
+                }
+            });
+        }
+
+        // Select Active Piece
+        function selectPiece(pieceId) {
+            currentPieceId = pieceId;
+            const piece = CHESS_PIECES.find(p => p.id === pieceId);
+            currentPiecePos = { ...piece.defaultPos };
+
+            updateTabHighlight(pieceId);
+            renderDetailCard(piece);
+            renderChessboard();
+        }
+
+        // Render Detail Card Left Panel
+        function renderDetailCard(piece) {
+            const dict = TRANSLATIONS[currentLang];
+            const altLang = currentLang === 'fr' ? 'en' : 'fr';
+            const card = document.getElementById('pieceDetailCard');
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-3 mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            ${dict.detailAltLangLabel} <span class="italic text-amber-600 dark:text-amber-400">${piece.name[altLang]}</span>
+                        </span>
+                        <h2 class="text-3xl font-extrabold font-serif text-slate-900 dark:text-white flex items-center gap-3 mt-1">
+                            ${piece.name[currentLang]} 
+                            <span class="text-4xl text-amber-600 dark:text-amber-500">${piece.symbolDark}</span>
+                        </h2>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap ${piece.badgeColor}">
+                        ${dict.detailValuePrefix} ${piece.value[currentLang]}
+                    </span>
+                </div>
+
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+                    ${piece.shortDesc[currentLang]}
+                </p>
+
+                <div class="space-y-4 mb-6">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-up-down-left-right text-amber-500"></i> ${dict.detailHowItMoves}
+                    </h3>
+                    <ul class="space-y-2.5 text-sm">
+                        ${piece.movementRules[currentLang].map(rule => `
+                            <li class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
+                                <span class="text-amber-500 font-bold mt-0.5">•</span>
+                                <span>${rule}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+                    <strong class="font-bold flex items-center gap-1.5 mb-1 text-amber-700 dark:text-amber-400">
+                        <i class="fa-solid fa-lightbulb"></i> ${dict.detailStrategyLabel}
+                    </strong>
+                    ${piece.strategyTip[currentLang]}
+                </div>
+            `;
+        }
+
+        // Reset Board Position
+        function resetBoardPosition() {
+            const piece = CHESS_PIECES.find(p => p.id === currentPieceId);
+            currentPiecePos = { ...piece.defaultPos };
+            renderChessboard();
+        }
+
+        function calculateValidMoves(pieceId, pos) {
+            const moves = [];
+            const captures = [];
+
+            const isOccupied = (r, c) => simulatedObstacles.find(o => o.r === r && o.c === c);
+            const isValidSquare = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+            // Direction vectors
+            const straightDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+            const diagDirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+
+            switch (pieceId) {
+                case 'king':
+                    [...straightDirs, ...diagDirs].forEach(([dr, dc]) => {
+                        const nr = pos.r + dr;
+                        const nc = pos.c + dc;
+                        if (isValidSquare(nr, nc)) {
+                            const obs = isOccupied(nr, nc);
+                            if (!obs) moves.push({ r: nr, c: nc });
+                            else if (obs.color === 'enemy') captures.push({ r: nr, c: nc });
+                        }
+                    });
+                    break;
+
+                case 'queen':
+                    [...straightDirs, ...diagDirs].forEach(([dr, dc]) => {
+                        for (let step = 1; step < 8; step++) {
+                            const nr = pos.r + dr * step;
+                            const nc = pos.c + dc * step;
+                            if (!isValidSquare(nr, nc)) break;
+                            const obs = isOccupied(nr, nc);
+                            if (!obs) {
+                                moves.push({ r: nr, c: nc });
+                            } else {
+                                if (obs.color === 'enemy') captures.push({ r: nr, c: nc });
+                                break;
+                            }
+                        }
+                    });
+                    break;
+
+                case 'rook':
+                    straightDirs.forEach(([dr, dc]) => {
+                        for (let step = 1; step < 8; step++) {
+                            const nr = pos.r + dr * step;
+                            const nc = pos.c + dc * step;
+                            if (!isValidSquare(nr, nc)) break;
+                            const obs = isOccupied(nr, nc);
+                            if (!obs) {
+                                moves.push({ r: nr, c: nc });
+                            } else {
+                                if (obs.color === 'enemy') captures.push({ r: nr, c: nc });
+                                break;
+                            }
+                        }
+                    });
+                    break;
+
+                case 'bishop':
+                    diagDirs.forEach(([dr, dc]) => {
+                        for (let step = 1; step < 8; step++) {
+                            const nr = pos.r + dr * step;
+                            const nc = pos.c + dc * step;
+                            if (!isValidSquare(nr, nc)) break;
+                            const obs = isOccupied(nr, nc);
+                            if (!obs) {
+                                moves.push({ r: nr, c: nc });
+                            } else {
+                                if (obs.color === 'enemy') captures.push({ r: nr, c: nc });
+                                break;
+                            }
+                        }
+                    });
+                    break;
+
+                case 'knight':
+                    const knightOffsets = [
+                        [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+                        [1, -2], [1, 2], [2, -1], [2, 1]
+                    ];
+                    knightOffsets.forEach(([dr, dc]) => {
+                        const nr = pos.r + dr;
+                        const nc = pos.c + dc;
+                        if (isValidSquare(nr, nc)) {
+                            const obs = isOccupied(nr, nc);
+                            if (!obs) moves.push({ r: nr, c: nc });
+                            else if (obs.color === 'enemy') captures.push({ r: nr, c: nc });
+                        }
+                    });
+                    break;
+
+                case 'pawn':
+                    const forwardR = pos.r - 1;
+                    if (isValidSquare(forwardR, pos.c) && !isOccupied(forwardR, pos.c)) {
+                        moves.push({ r: forwardR, c: pos.c });
+                        if (pos.r === 5 || pos.r === 6) {
+                            const doubleForwardR = pos.r - 2;
+                            if (!isOccupied(doubleForwardR, pos.c)) {
+                                moves.push({ r: doubleForwardR, c: pos.c });
+                            }
+                        }
+                    }
+                    [-1, 1].forEach(dc => {
+                        const nr = pos.r - 1;
+                        const nc = pos.c + dc;
+                        if (isValidSquare(nr, nc)) {
+                            const obs = isOccupied(nr, nc);
+                            if (obs && obs.color === 'enemy') {
+                                captures.push({ r: nr, c: nc });
+                            }
+                        }
+                    });
+                    break;
+            }
+
+            return { moves, captures };
+        }
+
+        function renderChessboard() {
+            const board = document.getElementById('chessboard');
+            board.innerHTML = '';
+
+            const { moves, captures } = calculateValidMoves(currentPieceId, currentPiecePos);
+            const piece = CHESS_PIECES.find(p => p.id === currentPieceId);
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const isLight = (r + c) % 2 === 0;
+                    const square = document.createElement('div');
+                    square.className = `board-square ${isLight ? 'square-light' : 'square-dark'}`;
+                    
+                    // Rank & File notations
+                    if (c === 0) {
+                        const rankLabel = document.createElement('span');
+                        rankLabel.className = 'absolute top-0.5 left-1 text-[10px] font-bold opacity-60';
+                        rankLabel.innerText = 8 - r;
+                        square.appendChild(rankLabel);
+                    }
+                    if (r === 7) {
+                        const fileLabel = document.createElement('span');
+                        fileLabel.className = 'absolute bottom-0.5 right-1 text-[10px] font-bold opacity-60';
+                        fileLabel.innerText = String.fromCharCode(97 + c);
+                        square.appendChild(fileLabel);
+                    }
+
+                    // Active Piece Square
+                    if (r === currentPiecePos.r && c === currentPiecePos.c) {
+                        square.classList.add('piece-origin');
+                        const pieceSpan = document.createElement('span');
+                        pieceSpan.className = 'piece-glyph text-slate-900';
+                        pieceSpan.innerText = piece.symbolDark;
+                        square.appendChild(pieceSpan);
+                    } 
+                    // Simulated Obstacle Pieces
+                    else if (simulatedObstacles.some(o => o.r === r && o.c === c)) {
+                        const obs = simulatedObstacles.find(o => o.r === r && o.c === c);
+                        const obsSpan = document.createElement('span');
+                        obsSpan.className = `piece-glyph ${obs.color === 'enemy' ? 'text-red-700 dark:text-red-500' : 'text-slate-700 dark:text-slate-200'}`;
+                        obsSpan.innerText = obs.color === 'enemy' ? '♟' : '♙';
+                        square.appendChild(obsSpan);
+                    }
+
+                    // Check if Move Square
+                    const isMove = moves.some(m => m.r === r && m.c === c);
+                    const isCapture = captures.some(m => m.r === r && m.c === c);
+
+                    if (isMove) {
+                        const indicator = document.createElement('div');
+                        indicator.className = 'move-indicator';
+                        square.appendChild(indicator);
+                    } else if (isCapture) {
+                        const indicator = document.createElement('div');
+                        indicator.className = 'capture-indicator';
+                        square.appendChild(indicator);
+                    }
+
+                    // Handle Square Click (Move Piece)
+                    square.onclick = () => {
+                        if (isMove || isCapture) {
+                            currentPiecePos = { r, c };
+                            renderChessboard();
+                        } else if (!isOccupiedSquare(r, c)) {
+                            currentPiecePos = { r, c };
+                            renderChessboard();
+                        }
+                    };
+
+                    board.appendChild(square);
+                }
+            }
+        }
+
+        function isOccupiedSquare(r, c) {
+            return simulatedObstacles.some(o => o.r === r && o.c === c);
+        }
+
+        function renderAllPiecesSummaryGrid() {
+            const dict = TRANSLATIONS[currentLang];
+            const altLang = currentLang === 'fr' ? 'en' : 'fr';
+            const grid = document.getElementById('allPiecesGrid');
+
+            grid.innerHTML = CHESS_PIECES.map(piece => `
+                <div onclick="selectPiece('${piece.id}'); window.scrollTo({top: 0, behavior: 'smooth'});" 
+                     class="glass-card rounded-2xl p-5 shadow-sm hover:shadow-xl hover:border-amber-500/50 transition-all cursor-pointer group flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-4xl group-hover:scale-110 transition-transform text-slate-800 dark:text-slate-100">${piece.symbolDark}</span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${piece.badgeColor}">
+                                ${piece.points} pt${piece.points !== '1' ? 's' : ''}
+                            </span>
+                        </div>
+                        <h4 class="text-xl font-bold font-serif text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                            ${piece.name[currentLang]} <span class="text-xs text-slate-400 font-sans font-normal">(${piece.name[altLang]})</span>
+                        </h4>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-2">
+                            ${piece.shortDesc[currentLang]}
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/60 flex justify-between items-center text-xs font-semibold text-amber-600 dark:text-amber-400">
+                        <span>${dict.cardViewDemo}</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

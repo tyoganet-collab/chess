@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Règles Spéciales des Échecs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3 { font-family: 'Merriweather', serif; }
+    
+    .glass-card {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    
+    .light .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(217, 119, 6, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    }
+
+    .sq-light { background-color: #f0d9b5; }
+    .sq-dark { background-color: #b58863; }
+    .sq-highlight { background-color: rgba(245, 158, 11, 0.55) !important; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen transition-colors duration-300 light:bg-slate-100 light:text-slate-900">
+
+  <!-- Header Section -->
+  <header class="border-b border-amber-500/20 bg-slate-900/60 light:bg-white/60 sticky top-0 z-50 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <span class="text-3xl">♟️</span>
+        <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 bg-clip-text text-transparent">
+          Règles Spéciales & Subtilités
+        </h1>
+      </div>
+      <button id="themeToggle" class="px-3 py-1.5 rounded-xl border border-amber-500/30 bg-slate-800/80 light:bg-slate-200 text-amber-400 hover:border-amber-400 transition text-sm font-medium">
+        🌙 / ☀️ Mode
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-10">
+    
+    <!-- Hero Banner -->
+    <section class="text-center max-w-3xl mx-auto space-y-3">
+      <h2 class="text-3xl md:text-4xl font-bold text-amber-400">Règles Spéciales des Échecs</h2>
+      <p class="text-slate-400 light:text-slate-600 text-base md:text-lg">
+        Les règles officielles FIDE indispensables pour jouer en club ou en compétition.
+      </p>
+    </section>
+
+    <!-- Rule 1: Promotion & Under-promotion -->
+    <section class="glass-card rounded-2xl p-6 md:p-8 space-y-6">
+      <div class="flex items-center space-x-3 border-b border-amber-500/20 pb-4">
+        <span class="text-3xl">👑</span>
+        <div>
+          <h3 class="text-2xl font-bold text-amber-400">1. La Promotion du Pion</h3>
+          <p class="text-xs md:text-sm text-slate-400 light:text-slate-600">Comment transformer un pion parvenu sur la dernière rangée.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        <!-- Interactive Board -->
+        <div class="space-y-4">
+          <div class="flex justify-between items-center text-sm font-medium">
+            <span class="text-amber-400">Pion blanc en a7 prêt à être promu en a8</span>
+            <button onclick="resetBoard()" class="text-xs text-slate-400 hover:text-amber-400 underline">Réinitialiser</button>
+          </div>
+
+          <div id="board" class="grid grid-cols-8 grid-rows-8 w-full aspect-square border-2 border-amber-500/30 rounded-xl shadow-2xl overflow-hidden text-2xl md:text-3xl select-none"></div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="promoteTo('♕')" class="py-2.5 px-2 bg-slate-800 hover:bg-amber-600 text-white text-xs font-semibold rounded-xl border border-amber-500/30 transition shadow-md">
+              ♕ Dame
+            </button>
+            <button onclick="promoteTo('♖')" class="py-2.5 px-2 bg-slate-800 hover:bg-amber-600 text-white text-xs font-semibold rounded-xl border border-amber-500/30 transition shadow-md">
+              ♖ Tour
+            </button>
+            <button onclick="promoteTo('♗')" class="py-2.5 px-2 bg-slate-800 hover:bg-amber-600 text-white text-xs font-semibold rounded-xl border border-amber-500/30 transition shadow-md">
+              ♗ Fou
+            </button>
+            <button onclick="promoteTo('♘')" class="py-2.5 px-2 bg-slate-800 hover:bg-amber-600 text-white text-xs font-semibold rounded-xl border border-amber-500/30 transition shadow-md">
+              ♘ Cavalier
+            </button>
+          </div>
+
+          <div id="statusBanner" class="p-3.5 rounded-xl bg-slate-900/90 light:bg-slate-100 border border-amber-500/20 text-xs md:text-sm text-slate-300 light:text-slate-800">
+            Cliquez sur l'un des boutons ci-dessus pour transformer le pion blanc en a7.
+          </div>
+        </div>
+
+        <!-- Explanatory Text -->
+        <div class="space-y-4 text-slate-300 light:text-slate-700 leading-relaxed text-sm md:text-base">
+          <h4 class="text-base font-semibold text-amber-400">Règles fondamentales de la promotion :</h4>
+          <ul class="list-disc list-inside space-y-2 text-xs md:text-sm">
+            <li>Dès qu'un pion atteint la 8e rangée (pour les Blancs) ou la 1re rangée (pour les Noirs), il doit être immédiatement remplacé par une <strong>Dame, Tour, Fou ou Cavalier</strong> de sa couleur.</li>
+            <li>Le choix est totalement libre : il n'est pas nécessaire que la pièce choisie ait été capturée au préalable. On peut ainsi posséder plusieurs Dames sur l'échiquier.</li>
+            <li>La transformation en une pièce autre que la Dame est appelée <strong>sous-promotion</strong>. Elle est parfois utilisée pour éviter d'imposer un Pat involontaire ou pour donner un échec surprise avec le Cavalier.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Other Rules Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      
+      <!-- Rule 2: Stalemate -->
+      <div class="glass-card rounded-2xl p-6 space-y-3">
+        <div class="flex items-center space-x-3 border-b border-amber-500/20 pb-3">
+          <span class="text-2xl">🤝</span>
+          <h3 class="text-lg font-bold text-amber-400">Le Pat (Match Nul)</h3>
+        </div>
+        <p class="text-xs md:text-sm text-slate-300 light:text-slate-700 leading-relaxed">
+          Si le joueur ayant le trait n'a <strong>aucun coup légal</strong> à jouer et que son Roi n'est <strong>pas en échec</strong>, la partie se termine immédiatement par un <strong>Pat (match nul)</strong>.
+        </p>
+      </div>
+
+      <!-- Rule 3: 50 Moves & Repetition -->
+      <div class="glass-card rounded-2xl p-6 space-y-3">
+        <div class="flex items-center space-x-3 border-b border-amber-500/20 pb-3">
+          <span class="text-2xl">⏱️</span>
+          <h3 class="text-lg font-bold text-amber-400">Nulle par Répétition & 50 Coups</h3>
+        </div>
+        <p class="text-xs md:text-sm text-slate-300 light:text-slate-700 leading-relaxed">
+          • <strong>Triplo-répétition :</strong> La nulle peut être réclamée si la même position exacte se répète 3 fois durant la partie.<br>
+          • <strong>50 coups :</strong> La nulle peut être demandée après 50 coups consécutifs joués sans aucune prise ni déplacement de pion.
+        </p>
+      </div>
+
+      <!-- Rule 4: Touch-Move -->
+      <div class="glass-card rounded-2xl p-6 space-y-3 md:col-span-2">
+        <div class="flex items-center space-x-3 border-b border-amber-500/20 pb-3">
+          <span class="text-2xl">👉</span>
+          <h3 class="text-lg font-bold text-amber-400">Pièce Touchée, Pièce Jouée & « J'adoube »</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm text-slate-300 light:text-slate-700">
+          <div>
+            <h4 class="font-semibold text-amber-400 mb-1">Pièce Touchée</h4>
+            <p>Si vous touchez l'une de vos pièces en mesure de se déplacer, vous devez obligatoirement la jouer. Si vous touchez une pièce adverse, vous devez la capturer si le coup est légal.</p>
+          </div>
+          <div>
+            <h4 class="font-semibold text-amber-400 mb-1">Ajuster une Pièce</h4>
+            <p>Pour recentrer une pièce sur sa case sans être contraint de la jouer, vous devez énoncer clairement <strong>« J'adoube »</strong> (ou <em>« I adjust »</em>) <u>avant</u> de la toucher.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    // Initial position: White Pawn on a7, White King on c2, Black King on g8
+    let boardState = {
+      'c2': '♔',
+      'g8': '♚',
+      'a7': '♙'
+    };
+
+    function renderBoard(highlightSq = 'a7') {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+      const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+      
+      for (let r = 8; r >= 1; r--) {
+        for (let f = 0; f < 8; f++) {
+          const sq = files[f] + r;
+          const isDark = (f + r) % 2 === 0;
+          const cell = document.createElement('div');
+          
+          cell.className = `flex items-center justify-center font-bold relative ${isDark ? 'sq-dark' : 'sq-light'}`;
+          if (sq === highlightSq) cell.classList.add('sq-highlight');
+
+          const piece = boardState[sq] || '';
+          if (piece) {
+            const span = document.createElement('span');
+            span.textContent = piece;
+            span.className = piece === '♚' ? 'text-slate-950' : 'text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)]';
+            cell.appendChild(span);
+          }
+
+          if (f === 0) {
+            const lbl = document.createElement('span');
+            lbl.className = 'absolute top-0.5 left-1 text-[9px] opacity-40 font-sans';
+            lbl.textContent = r;
+            cell.appendChild(lbl);
+          }
+          if (r === 1) {
+            const lbl = document.createElement('span');
+            lbl.className = 'absolute bottom-0.5 right-1 text-[9px] opacity-40 font-sans';
+            lbl.textContent = files[f];
+            cell.appendChild(lbl);
+          }
+
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function promoteTo(pieceSymbol) {
+      delete boardState['a7'];
+      boardState['a8'] = pieceSymbol;
+      renderBoard('a8');
+      
+      const names = { '♕': 'Dame', '♖': 'Tour', '♗': 'Fou', '♘': 'Cavalier' };
+      document.getElementById('statusBanner').innerHTML = `
+        <span class="text-amber-400 font-bold">Promotion réussie !</span> Le pion en <strong>a7</strong> s'est transformé en <strong>${names[pieceSymbol]}</strong> sur la case <strong>a8</strong>.
+      `;
+    }
+
+    function resetBoard() {
+      boardState = {
+        'c2': '♔',
+        'g8': '♚',
+        'a7': '♙'
+      };
+      renderBoard('a7');
+      document.getElementById('statusBanner').textContent = "Cliquez sur l'un des boutons ci-dessus pour transformer le pion blanc en a7.";
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      document.documentElement.classList.toggle('light');
+    });
+
+    renderBoard('a7');
+  </script>
+</body>
+</html>
