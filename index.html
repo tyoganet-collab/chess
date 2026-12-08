@@ -130,9 +130,19 @@
         // Just copy/paste a block to add a new folder or a new HTML file!
         // =========================================================================
         const MENU_DATA = [
+
+{
+                folder: { en: "Welcome", fr: "Bienvenue" },
+                openByDefault: true, // Set to true if you want this folder expanded on load
+                items: [
+                    { en: "Welcome", fr: "Bienvenue", path: "welcome.html" }
+                ]
+            },
+
+
             {
                 folder: { en: "GAMES", fr: "PARTIES" },
-                openByDefault: true, // Set to true if you want this folder expanded on load
+                openByDefault: false, // Set to true if you want this folder expanded on load
                 items: [
                     { en: "Game 1 - Jobava London", fr: "Partie 1 - Système de Londres Jobava", path: "GAMES/game1.html" },
                     { en: "Game 2 - Scandinavian Defense", fr: "Partie 2 - Défense Scandinave", path: "GAMES/game2.html" }
