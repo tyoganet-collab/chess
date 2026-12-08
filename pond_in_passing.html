@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Prise en Passant au Jeu d'Échecs - Guide Interactif</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        chess: {
+                            dark: '#1e293b',
+                            light: '#f8fafc',
+                            boardDark: '#b58863',
+                            boardLight: '#f0d9b5',
+                            highlight: '#769656',
+                            highlightRange: 'rgba(186, 202, 68, 0.64)',
+                            amber: '#d97706',
+                            wood: '#8d5524'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .chess-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            aspect-ratio: 1 / 1;
+        }
+
+        .board-square {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .square-light {
+            background-color: #f0d9b5;
+            color: #b58863;
+        }
+
+        .square-dark {
+            background-color: #b58863;
+            color: #f0d9b5;
+        }
+
+        .piece-glyph {
+            font-size: clamp(1.8rem, 5vw, 3.2rem);
+            line-height: 1;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            z-index: 10;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .highlight-jump {
+            background-color: rgba(217, 119, 6, 0.45) !important;
+        }
+
+        .highlight-target {
+            background-color: rgba(16, 185, 129, 0.5) !important;
+        }
+
+        .highlight-capture {
+            background-color: rgba(220, 38, 38, 0.45) !important;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+    <header class="sticky top-0 z-50 glass-card shadow-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center gap-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl sm:text-3xl text-amber-600 dark:text-amber-500">⚡</span>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-bold font-serif tracking-tight text-slate-900 dark:text-white"
+                        data-i18n="headerTitle">
+                        La Prise en Passant
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block"
+                       data-i18n="headerSubtitle">
+                        Règle spéciale & démonstrateur interactif
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Bilingual FR / EN Switcher -->
+                <div class="flex items-center bg-slate-200 dark:bg-slate-800 p-1 rounded-xl border border-slate-300 dark:border-slate-700" role="group" aria-label="Language Switcher">
+                    <button id="btn-fr" type="button" onclick="setLanguage('fr')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer">
+                        FR
+                    </button>
+                    <button id="btn-en" type="button" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+                        EN
+                    </button>
+                </div>
+
+                <!-- Light / Dark Theme Toggle (Defaults to Light Mode) -->
+                <button id="themeToggleBtn" type="button" onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:ring-2 hover:ring-amber-500 transition-all cursor-pointer" title="Changer le thème / Toggle theme" aria-label="Toggle theme">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <section class="mb-10 text-center max-w-3xl mx-auto">
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 mb-3 inline-block"
+                  data-i18n="heroBadge">
+                Coup Spécial du Pion
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-3"
+                data-i18n="heroTitle">
+                Le secret le plus méconnu des échecs
+            </h2>
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed"
+               data-i18n-html="heroDesc">
+                Introduite au XVᵉ siècle pour préserver le rythme de jeu lorsque les pions ont reçu la possibilité d'avancer de deux cases au premier coup, la <strong>Prise en Passant</strong> empêche un pion adverse de glisser furtivement à côté du vôtre sans risquer d'être capturé.
+            </p>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
+            
+            <!-- Left Column: Controls and Step Explanations (5 cols) -->
+            <div class="lg:col-span-5 order-2 lg:order-1">
+                <div class="glass-card rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                    <h3 class="text-xl font-bold font-serif text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-chess-pawn text-amber-500"></i>
+                        <span data-i18n="scenarioHeading">Choisir le Scénario</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-6" data-i18n="scenarioSubheading">
+                        Sélectionnez un camp pour observer pas à pas la prise en passant en action.
+                    </p>
+
+                    <!-- Scenario Selector Buttons -->
+                    <div class="space-y-3 mb-6">
+                        <button id="btnWhiteScenario" type="button" onclick="selectScenario('white')" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-500 bg-white/50 dark:bg-slate-800/50 hover:bg-amber-500/10 transition-all group cursor-pointer">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400"
+                                      data-i18n="whiteScenarioTitle">
+                                    ⚪ Les Blancs prennent en passant
+                                </span>
+                                <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">exd6 e.p.</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400" data-i18n-html="whiteScenarioDesc">
+                                Pion blanc en <strong>e5</strong>. Pion noir avance de <strong>d7 à d5</strong>. Le blanc capture en <strong>d6</strong>.
+                            </p>
+                        </button>
+
+                        <button id="btnBlackScenario" type="button" onclick="selectScenario('black')" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-500 bg-white/50 dark:bg-slate-800/50 hover:bg-amber-500/10 transition-all group cursor-pointer">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400"
+                                      data-i18n="blackScenarioTitle">
+                                    ⚫ Les Noirs prennent en passant
+                                </span>
+                                <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">dxe3 e.p.</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400" data-i18n-html="blackScenarioDesc">
+                                Pion noir en <strong>d4</strong>. Pion blanc avance de <strong>e2 à e4</strong>. Le noir capture en <strong>e3</strong>.
+                            </p>
+                        </button>
+                    </div>
+
+                    <!-- Step Controls (Play, Step, Reset) -->
+                    <div class="flex items-center gap-2 mb-6">
+                        <button type="button" onclick="prevStep()" class="flex-1 py-2 px-3 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-backward"></i> <span data-i18n="btnPrev">Précédent</span>
+                        </button>
+                        <button id="btnPlayPause" type="button" onclick="toggleAutoPlay()" class="flex-1 py-2 px-3 rounded-lg bg-amber-500 text-white hover:bg-amber-600 text-xs font-semibold flex items-center justify-center gap-1 shadow-md cursor-pointer">
+                            <i id="playIcon" class="fa-solid fa-play"></i> <span id="playText">Lecture</span>
+                        </button>
+                        <button type="button" onclick="nextStep()" class="flex-1 py-2 px-3 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer">
+                            <span data-i18n="btnNext">Suivant</span> <i class="fa-solid fa-forward"></i>
+                        </button>
+                    </div>
+
+                    <!-- Step Explanation Banner -->
+                    <div id="stepBanner" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200 min-h-[100px] flex items-center">
+                        <div>
+                            <span class="font-bold text-amber-700 dark:text-amber-400 block mb-1" id="stepTitle">
+                                Étape 0 : Position Initiale
+                            </span>
+                            <span id="stepText">
+                                Le pion est idéalement placé sur sa 5ᵉ rangée (ou 4ᵉ pour les Noirs).
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive Chessboard Simulator (7 cols) -->
+            <div class="lg:col-span-7 order-1 lg:order-2 flex flex-col items-center">
+                <div class="w-full max-w-md lg:max-w-xl glass-card p-4 sm:p-6 rounded-2xl shadow-xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-gamepad text-amber-500"></i>
+                            <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100" data-i18n="simTitle">
+                                Simulateur Interactif
+                            </h3>
+                        </div>
+                        <button type="button" onclick="resetSimulation()" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 transition-colors font-medium flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-rotate-left"></i> <span data-i18n="btnReset">Réinitialiser</span>
+                        </button>
+                    </div>
+
+                    <!-- The Chessboard -->
+                    <div class="relative w-full rounded-lg overflow-hidden border-2 border-slate-700 dark:border-slate-600 shadow-2xl">
+                        <div id="chessboard" class="chess-grid w-full">
+                            <!-- Squares dynamically rendered -->
+                        </div>
+                    </div>
+
+                    <!-- Board Legend -->
+                    <div class="mt-4 flex flex-wrap justify-between items-center text-xs text-slate-500 dark:text-slate-400 px-1 gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full bg-amber-500"></span>
+                            <span data-i18n="legendJump">Double saut du pion</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span data-i18n="legendTarget">Case d'arrivée (Prise e.p.)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3 h-3 rounded-full bg-red-500/60"></span>
+                            <span data-i18n="legendCapture">Pion capturé</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="mt-12 mb-16">
+            <div class="border-t border-slate-200 dark:border-slate-800 pt-10">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <h3 class="text-2xl sm:text-3xl font-bold font-serif text-slate-900 dark:text-white mb-2"
+                        data-i18n="conditionsHeading">
+                        Les 3 Conditions Obligatoires
+                    </h3>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm"
+                       data-i18n="conditionsSubheading">
+                        La prise en passant ne peut se faire que si TOUTES ces conditions strictes sont réunies simultanément.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Condition 1 -->
+                    <div class="glass-card rounded-2xl p-6 shadow-sm border-l-4 border-l-amber-500 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider" data-i18n="cond1Label">Condition 1</span>
+                                <span class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">1</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2" data-i18n="cond1Title">Avancement de DEUX cases</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n-html="cond1Desc">
+                                Le pion adverse doit avancer de <strong>2 cases d'un seul coup</strong> depuis sa case initiale. S'il s'est avancé en deux coups distincts d'une case, la prise en passant est impossible.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Condition 2 -->
+                    <div class="glass-card rounded-2xl p-6 shadow-sm border-l-4 border-l-amber-500 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider" data-i18n="cond2Label">Condition 2</span>
+                                <span class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">2</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2" data-i18n="cond2Title">Côte à côte sur la 5ᵉ/4ᵉ rangée</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n-html="cond2Desc">
+                                Votre pion doit déjà se trouver sur la <strong>5ᵉ rangée</strong> (si vous jouez les Blancs) ou sur la <strong>4ᵉ rangée</strong> (si vous jouez les Noirs), directement adjacent à côté du pion adverse.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Condition 3 -->
+                    <div class="glass-card rounded-2xl p-6 shadow-sm border-l-4 border-l-amber-500 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider" data-i18n="cond3Label">Condition 3</span>
+                                <span class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">3</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-900 dark:text-white mb-2" data-i18n="cond3Title">Exécution IMMÉDIATE</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n-html="cond3Desc">
+                                La capture <strong>DOIT</strong> être jouée immédiatement au tour suivant. Si vous jouez un autre coup sur l'échiquier, le droit de capturer ce pion en passant est définitivement perdu pour le reste de la partie !
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            <!-- Pitfalls -->
+            <div class="glass-card rounded-2xl p-6 shadow-lg border border-red-500/20">
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-red-500"></i>
+                    <span data-i18n="pitfallsTitle">Les Pièges et Erreurs Courantes</span>
+                </h3>
+                <ul class="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-red-500 font-bold">✕</span>
+                        <span data-i18n-html="pitfall1"><strong>Se tromper de case d'arrivée</strong> : Votre pion se déplace sur la case traversée par le pion ennemi (derrière lui), et NON sur la case où il s'est arrêté.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-red-500 font-bold">✕</span>
+                        <span data-i18n-html="pitfall2"><strong>Attendre un tour de trop</strong> : Reporter la prise au coup suivant. Une fois le coup passé, le droit s'est envolé.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-red-500 font-bold">✕</span>
+                        <span data-i18n-html="pitfall3"><strong>Tenter de capturer une autre pièce</strong> : La prise en passant ne s'applique qu'exclusivement entre deux <strong>Pions</strong>.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Strategy -->
+            <div class="glass-card rounded-2xl p-6 shadow-lg border border-amber-500/20">
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                    <span data-i18n="strategyTitle">Importance Stratégique & Tactique</span>
+                </h3>
+                <ul class="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-amber-500 font-bold">•</span>
+                        <span data-i18n-html="strategy1"><strong>Contrôle de la structure de pions</strong> : Empêche l'adversaire de créer un pion passé protégé en ignorant votre contrôle des cases.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-amber-500 font-bold">•</span>
+                        <span data-i18n-html="strategy2"><strong>Ouverture de colonnes</strong> : Permet aux Tours et Dames d'accéder à de nouvelles lignes d'attaque en éliminant soudainement un pion bloquant.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-amber-500 font-bold">•</span>
+                        <span data-i18n-html="strategy3"><strong>Pièges tactiques</strong> : Prévient les bluffs en milieu de partie et surprend souvent les joueurs débutants.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-16 bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-center text-sm">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="mb-2" data-i18n="footerMain">⚡ Guide Pédagogique de la Prise en Passant aux Échecs</p>
+            <p class="text-xs text-slate-500" data-i18n="footerSub">Règles officielles de la FIDE • Démonstration interactive & animations pas à pas</p>
+        </div>
+    </footer>
+
+    <script>
+        // Full French / English Translation Dictionary
+        const TRANSLATIONS = {
+            fr: {
+                pageTitle: "La Prise en Passant au Jeu d'Échecs - Guide Interactif",
+                headerTitle: "La Prise en Passant",
+                headerSubtitle: "Règle spéciale & démonstrateur interactif",
+                heroBadge: "Coup Spécial du Pion",
+                heroTitle: "Le secret le plus méconnu des échecs",
+                heroDesc: "Introduite au XVᵉ siècle pour préserver le rythme de jeu lorsque les pions ont reçu la possibilité d'avancer de deux cases au premier coup, la <strong>Prise en Passant</strong> empêche un pion adverse de glisser furtivement à côté du vôtre sans risquer d'être capturé.",
+                scenarioHeading: "Choisir le Scénario",
+                scenarioSubheading: "Sélectionnez un camp pour observer pas à pas la prise en passant en action.",
+                whiteScenarioTitle: "⚪ Les Blancs prennent en passant",
+                whiteScenarioDesc: "Pion blanc en <strong>e5</strong>. Pion noir avance de <strong>d7 à d5</strong>. Le blanc capture en <strong>d6</strong>.",
+                blackScenarioTitle: "⚫ Les Noirs prennent en passant",
+                blackScenarioDesc: "Pion noir en <strong>d4</strong>. Pion blanc avance de <strong>e2 à e4</strong>. Le noir capture en <strong>e3</strong>.",
+                btnPrev: "Précédent",
+                btnNext: "Suivant",
+                btnPlay: "Lecture",
+                btnPause: "Pause",
+                btnReset: "Réinitialiser",
+                simTitle: "Simulateur Interactif",
+                legendJump: "Double saut du pion",
+                legendTarget: "Case d'arrivée (Prise e.p.)",
+                legendCapture: "Pion capturé",
+                conditionsHeading: "Les 3 Conditions Obligatoires",
+                conditionsSubheading: "La prise en passant ne peut se faire que si TOUTES ces conditions strictes sont réunies simultanément.",
+                cond1Label: "Condition 1",
+                cond1Title: "Avancement de DEUX cases",
+                cond1Desc: "Le pion adverse doit avancer de <strong>2 cases d'un seul coup</strong> depuis sa case initiale. S'il s'est avancé en deux coups distincts d'une case, la prise en passant est impossible.",
+                cond2Label: "Condition 2",
+                cond2Title: "Côte à côte sur la 5ᵉ/4ᵉ rangée",
+                cond2Desc: "Votre pion doit déjà se trouver sur la <strong>5ᵉ rangée</strong> (si vous jouez les Blancs) ou sur la <strong>4ᵉ rangée</strong> (si vous jouez les Noirs), directement adjacent à côté du pion adverse.",
+                cond3Label: "Condition 3",
+                cond3Title: "Exécution IMMÉDIATE",
+                cond3Desc: "La capture <strong>DOIT</strong> être jouée immédiatement au tour suivant. Si vous jouez un autre coup sur l'échiquier, le droit de capturer ce pion en passant est définitivement perdu pour le reste de la partie !",
+                pitfallsTitle: "Les Pièges et Erreurs Courantes",
+                pitfall1: "<strong>Se tromper de case d'arrivée</strong> : Votre pion se déplace sur la case traversée par le pion ennemi (derrière lui), et NON sur la case où il s'est arrêté.",
+                pitfall2: "<strong>Attendre un tour de trop</strong> : Reporter la prise au coup suivant. Une fois le coup passé, le droit s'est envolé.",
+                pitfall3: "<strong>Tenter de capturer une autre pièce</strong> : La prise en passant ne s'applique qu'exclusivement entre deux <strong>Pions</strong>.",
+                strategyTitle: "Importance Stratégique & Tactique",
+                strategy1: "<strong>Contrôle de la structure de pions</strong> : Empêche l'adversaire de créer un pion passé protégé en ignorant votre contrôle des cases.",
+                strategy2: "<strong>Ouverture de colonnes</strong> : Permet aux Tours et Dames d'accéder à de nouvelles lignes d'attaque en éliminant soudainement un pion bloquant.",
+                strategy3: "<strong>Pièges tactiques</strong> : Prévient les bluffs en milieu de partie et surprend souvent les joueurs débutants.",
+                footerMain: "⚡ Guide Pédagogique de la Prise en Passant aux Échecs",
+                footerSub: "Règles officielles de la FIDE • Démonstration interactive & animations pas à pas"
+            },
+            en: {
+                pageTitle: "En Passant in Chess - Interactive Guide",
+                headerTitle: "En Passant Capture",
+                headerSubtitle: "Special rule & interactive simulator",
+                heroBadge: "Special Pawn Move",
+                heroTitle: "The most misunderstood rule in chess",
+                heroDesc: "Introduced in the 15th century to preserve the pace of play when pawns gained the ability to advance two squares on their first move, <strong>En Passant</strong> prevents an enemy pawn from sneaking past yours without risking capture.",
+                scenarioHeading: "Choose Scenario",
+                scenarioSubheading: "Select a side to watch the en passant capture unfold step by step.",
+                whiteScenarioTitle: "⚪ White captures en passant",
+                whiteScenarioDesc: "White pawn on <strong>e5</strong>. Black pawn advances from <strong>d7 to d5</strong>. White captures on <strong>d6</strong>.",
+                blackScenarioTitle: "⚫ Black captures en passant",
+                blackScenarioDesc: "Black pawn on <strong>d4</strong>. White pawn advances from <strong>e2 to e4</strong>. Black captures on <strong>e3</strong>.",
+                btnPrev: "Previous",
+                btnNext: "Next",
+                btnPlay: "Play",
+                btnPause: "Pause",
+                btnReset: "Reset",
+                simTitle: "Interactive Simulator",
+                legendJump: "Pawn double-step",
+                legendTarget: "Destination square (e.p.)",
+                legendCapture: "Captured pawn",
+                conditionsHeading: "The 3 Mandatory Conditions",
+                conditionsSubheading: "An en passant capture is only legal when ALL three of these strict conditions are met simultaneously.",
+                cond1Label: "Condition 1",
+                cond1Title: "TWO-square advance",
+                cond1Desc: "The enemy pawn must advance <strong>2 squares in a single move</strong> from its starting square. If it reached the adjacent square in two separate one-square moves, en passant is illegal.",
+                cond2Label: "Condition 2",
+                cond2Title: "Side by side on the 5th/4th rank",
+                cond2Desc: "Your pawn must already be on the <strong>5th rank</strong> (when playing White) or the <strong>4th rank</strong> (when playing Black), directly adjacent beside the enemy pawn.",
+                cond3Label: "Condition 3",
+                cond3Title: "IMMEDIATE execution",
+                cond3Desc: "The capture <strong>MUST</strong> be played immediately on the very next turn. If you make any other move on the board, the right to capture that pawn en passant is permanently lost!",
+                pitfallsTitle: "Common Pitfalls & Mistakes",
+                pitfall1: "<strong>Landing on the wrong square</strong>: Your pawn moves to the square the enemy pawn skipped over (behind it), NOT the square where the enemy pawn landed.",
+                pitfall2: "<strong>Waiting a turn too late</strong>: Postponing the capture to a later move. Once your turn passes, the opportunity is gone.",
+                pitfall3: "<strong>Trying to capture another piece</strong>: En passant applies strictly and exclusively between two <strong>Pawns</strong>.",
+                strategyTitle: "Strategic & Tactical Importance",
+                strategy1: "<strong>Pawn structure control</strong>: Prevents your opponent from creating a protected passed pawn by bypassing your controlled squares.",
+                strategy2: "<strong>Opening files</strong>: Allows Rooks and Queens to access new lines of attack by suddenly removing a blocking pawn.",
+                strategy3: "<strong>Tactical traps</strong>: Prevents mid-game pawn bluffs and frequently catches newer players off guard.",
+                footerMain: "⚡ Interactive Educational Guide to En Passant in Chess",
+                footerSub: "Official FIDE Rules • Interactive demonstration & step-by-step animations"
+            }
+        };
+
+        // Scenario Datasets (Bilingual)
+        const SCENARIOS = {
+            white: {
+                notation: "1... d7-d5  2. exd6 e.p.",
+                initialBoard: {
+                    whitePawn: { r: 3, c: 4 }, // e5 (5th rank)
+                    blackPawn: { r: 1, c: 3 }, // d7
+                },
+                steps: [
+                    {
+                        stepIndex: 0,
+                        title: {
+                            fr: "Étape 0 : Position Initiale",
+                            en: "Step 0: Initial Position"
+                        },
+                        text: {
+                            fr: "Le pion Blanc est avancé en e5 (5ᵉ rangée). Le pion Noir est toujours sur sa case de départ en d7.",
+                            en: "The White pawn is advanced on e5 (5th rank). The Black pawn is still on its starting square on d7."
+                        },
+                        board: { whitePawn: { r: 3, c: 4 }, blackPawn: { r: 1, c: 3 } },
+                        highlights: []
+                    },
+                    {
+                        stepIndex: 1,
+                        title: {
+                            fr: "Étape 1 : Le pion Noir avance de 2 cases",
+                            en: "Step 1: Black pawn advances 2 squares"
+                        },
+                        text: {
+                            fr: "Le Noir joue d7-d5. Il saute par-dessus la case d6 pour venir se placer juste à côté du pion blanc e5.",
+                            en: "Black plays d7-d5, leaping over the d6 square to land directly beside White's pawn on e5."
+                        },
+                        board: { whitePawn: { r: 3, c: 4 }, blackPawn: { r: 3, c: 3 } },
+                        highlights: [{ r: 2, c: 3, type: 'jump' }, { r: 3, c: 3, type: 'jump' }]
+                    },
+                    {
+                        stepIndex: 2,
+                        title: {
+                            fr: "Étape 2 : Possibilité de Prise en Passant",
+                            en: "Step 2: En Passant Opportunity"
+                        },
+                        text: {
+                            fr: "Le pion blanc peut capturer le pion noir en se déplaçant sur d6 (la case traversée), comme si le pion noir n'avait avancé d'une seule case !",
+                            en: "White's pawn can capture Black's pawn by moving onto d6 (the skipped square), as if Black had only moved one square forward!"
+                        },
+                        board: { whitePawn: { r: 3, c: 4 }, blackPawn: { r: 3, c: 3 } },
+                        highlights: [{ r: 2, c: 3, type: 'target' }, { r: 3, c: 3, type: 'capture' }]
+                    },
+                    {
+                        stepIndex: 3,
+                        title: {
+                            fr: "Étape 3 : Exécution de exd6 e.p.",
+                            en: "Step 3: Executing exd6 e.p."
+                        },
+                        text: {
+                            fr: "Le pion blanc arrive en d6 et le pion noir en d5 est retiré du plateau. La prise en passant est réussie !",
+                            en: "The White pawn lands on d6 and the Black pawn on d5 is removed from the board. En passant capture complete!"
+                        },
+                        board: { whitePawn: { r: 2, c: 3 }, blackPawn: null },
+                        highlights: [{ r: 2, c: 3, type: 'target' }]
+                    }
+                ]
+            },
+            black: {
+                notation: "1. e2-e4  1... dxe3 e.p.",
+                initialBoard: {
+                    blackPawn: { r: 4, c: 3 }, // d4 (4th rank)
+                    whitePawn: { r: 6, c: 4 }  // e2
+                },
+                steps: [
+                    {
+                        stepIndex: 0,
+                        title: {
+                            fr: "Étape 0 : Position Initiale",
+                            en: "Step 0: Initial Position"
+                        },
+                        text: {
+                            fr: "Le pion Noir est avancé en d4 (4ᵉ rangée). Le pion Blanc est sur sa case de départ en e2.",
+                            en: "The Black pawn is advanced on d4 (4th rank). The White pawn is on its starting square on e2."
+                        },
+                        board: { blackPawn: { r: 4, c: 3 }, whitePawn: { r: 6, c: 4 } },
+                        highlights: []
+                    },
+                    {
+                        stepIndex: 1,
+                        title: {
+                            fr: "Étape 1 : Le pion Blanc avance de 2 cases",
+                            en: "Step 1: White pawn advances 2 squares"
+                        },
+                        text: {
+                            fr: "Le Blanc joue e2-e4. Il saute au-dessus de la case e3 pour atterrir directement à côté du pion noir d4.",
+                            en: "White plays e2-e4, jumping over the e3 square to land right next to Black's pawn on d4."
+                        },
+                        board: { blackPawn: { r: 4, c: 3 }, whitePawn: { r: 4, c: 4 } },
+                        highlights: [{ r: 5, c: 4, type: 'jump' }, { r: 4, c: 4, type: 'jump' }]
+                    },
+                    {
+                        stepIndex: 2,
+                        title: {
+                            fr: "Étape 2 : Possibilité de Prise en Passant",
+                            en: "Step 2: En Passant Opportunity"
+                        },
+                        text: {
+                            fr: "Le pion noir peut capturer le pion blanc en se déplaçant en e3 (la case traversée par le pion blanc).",
+                            en: "Black's pawn can capture White's pawn by moving onto e3 (the square skipped over by the White pawn)."
+                        },
+                        board: { blackPawn: { r: 4, c: 3 }, whitePawn: { r: 4, c: 4 } },
+                        highlights: [{ r: 5, c: 4, type: 'target' }, { r: 4, c: 4, type: 'capture' }]
+                    },
+                    {
+                        stepIndex: 3,
+                        title: {
+                            fr: "Étape 3 : Exécution de dxe3 e.p.",
+                            en: "Step 3: Executing dxe3 e.p."
+                        },
+                        text: {
+                            fr: "Le pion noir se retrouve en e3 et le pion blanc en e4 est éliminé de l'échiquier !",
+                            en: "The Black pawn lands on e3 and the White pawn on e4 is removed from the chessboard!"
+                        },
+                        board: { blackPawn: { r: 5, c: 4 }, whitePawn: null },
+                        highlights: [{ r: 5, c: 4, type: 'target' }]
+                    }
+                ]
+            }
+        };
+
+        // State variables
+        let currentLang = 'fr';
+        let currentScenarioKey = 'white';
+        let currentStepIndex = 0;
+        let autoPlayTimer = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Detect optional ?lang=en or ?lang=fr URL parameter for seamless host app embedding
+            const urlParams = new URLSearchParams(window.location.search);
+            const paramLang = (urlParams.get('lang') || '').toLowerCase();
+            if (paramLang === 'en' || paramLang === 'fr') {
+                currentLang = paramLang;
+            }
+
+            setLanguage(currentLang, false);
+            selectScenario('white');
+        });
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function setLanguage(lang, rerenderStep = true) {
+            if (lang !== 'fr' && lang !== 'en') return;
+            currentLang = lang;
+            document.documentElement.lang = lang;
+
+            const dict = TRANSLATIONS[lang];
+            document.title = dict.pageTitle;
+
+            // Update plain text elements
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key] !== undefined) {
+                    el.textContent = dict[key];
+                }
+            });
+
+            // Update rich HTML elements
+            document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+                const key = el.getAttribute('data-i18n-html');
+                if (dict[key] !== undefined) {
+                    el.innerHTML = dict[key];
+                }
+            });
+
+            // Update Play/Pause button text
+            const playTextEl = document.getElementById('playText');
+            if (playTextEl) {
+                playTextEl.textContent = autoPlayTimer ? dict.btnPause : dict.btnPlay;
+            }
+
+            // Update active language pill styling
+            const btnFr = document.getElementById('btn-fr');
+            const btnEn = document.getElementById('btn-en');
+            const activeClasses = ['bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
+            const inactiveClasses = ['text-slate-700', 'dark:text-slate-300', 'hover:text-slate-900', 'dark:hover:text-white'];
+
+            if (lang === 'fr') {
+                btnFr.classList.add(...activeClasses);
+                btnFr.classList.remove(...inactiveClasses);
+                btnEn.classList.remove(...activeClasses);
+                btnEn.classList.add(...inactiveClasses);
+            } else {
+                btnEn.classList.add(...activeClasses);
+                btnEn.classList.remove(...inactiveClasses);
+                btnFr.classList.remove(...activeClasses);
+                btnFr.classList.add(...inactiveClasses);
+            }
+
+            if (rerenderStep) {
+                renderStep();
+            }
+        }
+
+        function selectScenario(key) {
+            stopAutoPlay();
+            currentScenarioKey = key;
+            currentStepIndex = 0;
+
+            // Highlight Buttons
+            const btnW = document.getElementById('btnWhiteScenario');
+            const btnB = document.getElementById('btnBlackScenario');
+
+            if (key === 'white') {
+                btnW.className = "w-full text-left p-4 rounded-xl border-2 border-amber-500 bg-amber-500/10 shadow-md transition-all group cursor-pointer";
+                btnB.className = "w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-500 bg-white/50 dark:bg-slate-800/50 hover:bg-amber-500/10 transition-all group cursor-pointer";
+            } else {
+                btnB.className = "w-full text-left p-4 rounded-xl border-2 border-amber-500 bg-amber-500/10 shadow-md transition-all group cursor-pointer";
+                btnW.className = "w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-500 bg-white/50 dark:bg-slate-800/50 hover:bg-amber-500/10 transition-all group cursor-pointer";
+            }
+
+            renderStep();
+        }
+
+        function renderStep() {
+            const scenario = SCENARIOS[currentScenarioKey];
+            const step = scenario.steps[currentStepIndex];
+
+            // Banner Updates
+            document.getElementById('stepTitle').innerText = step.title[currentLang];
+            document.getElementById('stepText').innerText = step.text[currentLang];
+
+            // Render Board
+            const boardEl = document.getElementById('chessboard');
+            boardEl.innerHTML = '';
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const isLight = (r + c) % 2 === 0;
+                    const square = document.createElement('div');
+                    square.className = `board-square ${isLight ? 'square-light' : 'square-dark'}`;
+
+                    // Notation Labels
+                    if (c === 0) {
+                        const rankLabel = document.createElement('span');
+                        rankLabel.className = 'absolute top-0.5 left-1 text-[10px] font-bold opacity-60';
+                        rankLabel.innerText = 8 - r;
+                        square.appendChild(rankLabel);
+                    }
+                    if (r === 7) {
+                        const fileLabel = document.createElement('span');
+                        fileLabel.className = 'absolute bottom-0.5 right-1 text-[10px] font-bold opacity-60';
+                        fileLabel.innerText = String.fromCharCode(97 + c);
+                        square.appendChild(fileLabel);
+                    }
+
+                    // Highlights
+                    const hl = step.highlights.find(h => h.r === r && h.c === c);
+                    if (hl) {
+                        if (hl.type === 'jump') square.classList.add('highlight-jump');
+                        if (hl.type === 'target') square.classList.add('highlight-target');
+                        if (hl.type === 'capture') square.classList.add('highlight-capture');
+                    }
+
+                    // Render White Pawn
+                    if (step.board.whitePawn && step.board.whitePawn.r === r && step.board.whitePawn.c === c) {
+                        const pawnSpan = document.createElement('span');
+                        pawnSpan.className = 'piece-glyph text-amber-900 dark:text-amber-100 font-bold';
+                        pawnSpan.innerText = '♙';
+                        square.appendChild(pawnSpan);
+                    }
+
+                    // Render Black Pawn
+                    if (step.board.blackPawn && step.board.blackPawn.r === r && step.board.blackPawn.c === c) {
+                        const pawnSpan = document.createElement('span');
+                        pawnSpan.className = 'piece-glyph text-slate-900 dark:text-slate-200 font-bold';
+                        pawnSpan.innerText = '♟';
+                        square.appendChild(pawnSpan);
+                    }
+
+                    boardEl.appendChild(square);
+                }
+            }
+        }
+
+        function nextStep() {
+            const scenario = SCENARIOS[currentScenarioKey];
+            if (currentStepIndex < scenario.steps.length - 1) {
+                currentStepIndex++;
+            } else {
+                currentStepIndex = 0; // Loop back
+            }
+            renderStep();
+        }
+
+        function prevStep() {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+            } else {
+                const scenario = SCENARIOS[currentScenarioKey];
+                currentStepIndex = scenario.steps.length - 1;
+            }
+            renderStep();
+        }
+
+        function resetSimulation() {
+            stopAutoPlay();
+            currentStepIndex = 0;
+            renderStep();
+        }
+
+        function toggleAutoPlay() {
+            if (autoPlayTimer) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        }
+
+        function startAutoPlay() {
+            document.getElementById('playIcon').className = 'fa-solid fa-pause';
+            document.getElementById('playText').innerText = TRANSLATIONS[currentLang].btnPause;
+            autoPlayTimer = setInterval(() => {
+                nextStep();
+            }, 2000);
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+            }
+            document.getElementById('playIcon').className = 'fa-solid fa-play';
+            document.getElementById('playText').innerText = TRANSLATIONS[currentLang].btnPlay;
+        }
+    </script>
+</body>
+</html>
