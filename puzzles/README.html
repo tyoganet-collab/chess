@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chess Puzzle Trainer &amp; Tactical Repertoire — User Guide</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --code-bg: #f1f5f9;
+      --badge-bg: #d1fae5;
+      --badge-text: #065f46;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --border: #334155;
+        --accent: #10b981;
+        --accent-hover: #059669;
+        --accent-soft: rgba(16, 185, 129, 0.16);
+        --code-bg: #162032;
+        --badge-bg: rgba(16, 185, 129, 0.2);
+        --badge-text: #6ee7b7;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: env(safe-area-inset-bottom, 1rem);
+    }
+
+    /* Sticky Mobile-First Top Navigation Bar */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(0.65rem + env(safe-area-inset-top, 0px)) 1rem 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      min-height: 44px; /* Mobile touch target standard */
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-back:active {
+      transform: scale(0.97);
+      background: var(--accent-hover);
+    }
+    .nav-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 1.25rem 1.75rem;
+      text-align: center;
+    }
+    header.hero .badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+    header.hero h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.45rem, 4vw, 2rem);
+      line-height: 1.25;
+    }
+    header.hero p {
+      margin: 0 auto;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .container {
+      max-width: 920px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    nav.toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+    nav.toc h2 {
+      margin: 0 0 0.65rem;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    nav.toc ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.45rem 1.25rem;
+    }
+    nav.toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-block;
+      padding: 0.15rem 0;
+    }
+    nav.toc a:hover { text-decoration: underline; }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+      scroll-margin-top: 72px; /* Prevents sticky header from covering anchor titles */
+    }
+    section.card h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+    }
+    ul, ol {
+      margin: 0.5rem 0 0;
+      padding-left: 1.3rem;
+    }
+    li { margin-bottom: 0.45rem; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--code-bg);
+      border-radius: 6px;
+    }
+    code {
+      padding: 0.15rem 0.4rem;
+      font-size: 0.88em;
+    }
+    pre {
+      padding: 0.9rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 0.75rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      min-width: 480px;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--code-bg);
+      font-weight: 600;
+    }
+    .callout {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-top: 1rem;
+      font-size: 0.93rem;
+    }
+    .bottom-return {
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 1rem 1rem 2.5rem;
+    }
+  </style>
+</head>
+<body id="top">
+
+  <!-- Sticky Mobile-Friendly Navigation Bar -->
+  <div class="sticky-nav">
+    <a href="index.html" class="btn-back">← Back to Trainer</a>
+    <span class="nav-label">User Guide &amp; Manual</span>
+  </div>
+
+  <header class="hero">
+    <div class="badge">Documentation &amp; User Manual</div>
+    <h1>Chess Puzzle Trainer &amp; Tactical Repertoire</h1>
+    <p>Complete feature reference, board controls, rating mechanics, and setup guide for the standalone offline application.</p>
+  </header>
+
+  <main class="container">
+    <nav class="toc">
+      <h2>Contents</h2>
+      <ul>
+        <li><a href="#overview">1. Overview &amp; Highlights</a></li>
+        <li><a href="#board-controls">2. Interactive Board Controls</a></li>
+        <li><a href="#filters-modes">3. Tactical Filters &amp; Training Modes</a></li>
+        <li><a href="#hints-analysis">4. Progressive Hints &amp; Solution Replay</a></li>
+        <li><a href="#elo-stats">5. Stats, Streaks &amp; Backup</a></li>
+        <li><a href="#custom-puzzles">6. Adding Custom Puzzles</a></li>
+        <li><a href="#deployment">7. GitHub &amp; Mobile Setup</a></li>
+      </ul>
+    </nav>
+
+    <section id="overview" class="card">
+      <h2>1. Overview &amp; Highlights</h2>
+      <p>The <strong>Chess Puzzle Trainer &amp; Tactical Repertoire</strong> is a self-contained HTML/CSS/JavaScript application designed for distraction-free tactical calculation and pattern recognition on both desktop and mobile devices.</p>
+      <ul>
+        <li><strong>Zero External Dependencies:</strong> Runs completely offline with no external APIs or internet connection required.</li>
+        <li><strong>Full Legal Move Validation:</strong> Enforces standard chess rules including pins, checks, castling, en passant, and pawn promotion.</li>
+        <li><strong>Persistent Browser Storage:</strong> Automatically saves your solved puzzle history, solve times, and streak statistics in <code>localStorage</code>.</li>
+        <li><strong>Mobile-Ready Layout:</strong> Adapts cleanly to mobile touchscreens, tablets, and desktop monitors.</li>
+      </ul>
+    </section>
+
+    <section id="board-controls" class="card">
+      <h2>2. Interactive Board Controls</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Action / Control</th>
+              <th>How to Use</th>
+              <th>Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Move a Piece</strong></td>
+              <td>Tap/click a piece, then tap/click the destination square.</td>
+              <td>Highlights legal target squares and validates whether the move matches the tactical solution.</td>
+            </tr>
+            <tr>
+              <td><strong>Turn Indicator</strong></td>
+              <td>Check the status badge above the board.</td>
+              <td>Displays <em>White to Move</em> or <em>Black to Move</em> and automatically orients the board to your side.</td>
+            </tr>
+            <tr>
+              <td><strong>Flip Board</strong></td>
+              <td>Tap the <strong>Flip Board</strong> button below the board.</td>
+              <td>Rotates the board 180 degrees at any time to inspect the position from either perspective.</td>
+            </tr>
+            <tr>
+              <td><strong>Reset / Retry</strong></td>
+              <td>Tap <strong>Retry</strong> below the board.</td>
+              <td>Restores the starting FEN position of the current puzzle so you can re-calculate from move one.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="filters-modes" class="card">
+      <h2>3. Tactical Filters &amp; Training Modes</h2>
+      <p>Tailor your training session using the Puzzle Library controls:</p>
+      <ul>
+        <li><strong>Search &amp; Theme Filter:</strong> Search by puzzle title or filter by tactical motifs such as <em>Checkmate in 1</em>, <em>Back Rank</em>, <em>Deflection</em>, <em>Queen Sacrifice</em>, or <em>All Themes</em>.</li>
+        <li><strong>Status Tabs:</strong> Switch between <em>All</em>, <em>Unsolved</em>, <em>Solved</em>, and <em>Review</em> queues.</li>
+        <li><strong>Shuffle Mode (🔀):</strong> Toggle randomized puzzle ordering when advancing to the next puzzle.</li>
+        <li><strong>Move List &amp; SAN Notation:</strong> Displays the played sequence in Standard Algebraic Notation (SAN).</li>
+      </ul>
+    </section>
+
+    <section id="hints-analysis" class="card">
+      <h2>4. Progressive Hints &amp; Solution Replay</h2>
+      <p>When stuck on a multi-move combination, use the built-in assistance tools:</p>
+      <ol>
+        <li><strong>Hint:</strong> Highlights the square of the piece that needs to move next without immediately giving away the entire sequence.</li>
+        <li><strong>Show Solution:</strong> Plays out the forcing line on the board so you can study the winning continuation.</li>
+      </ol>
+      <div class="callout">
+        <strong>Note on Scoring:</strong> Using a hint or viewing the solution marks the puzzle as assisted/review rather than a clean first-try solve.
+      </div>
+    </section>
+
+    <section id="elo-stats" class="card">
+      <h2>5. Stats, Streaks &amp; Backup</h2>
+      <ul>
+        <li><strong>Top Analytics Bar:</strong> Tracks total solved count, average solve time, best solve time, and current streak.</li>
+        <li><strong>JSON Backup &amp; Restore:</strong> Tap <strong>💾 Backup</strong> to download your progress and custom puzzles as a <code>.json</code> file, or <strong>📂 Restore</strong> to load them on another device.</li>
+        <li><strong>Reset Progress (↺ Reset):</strong> Clears solve times and completion badges in <code>localStorage</code> if you want to start fresh.</li>
+      </ul>
+    </section>
+
+    <section id="custom-puzzles" class="card">
+      <h2>6. Adding Custom Puzzles</h2>
+      <p>You can add new tactics directly inside the app using <strong>+ Add Puzzle</strong> (single FEN entry) or <strong>📥 Bulk Import</strong> (multiple puzzles at once). Each puzzle uses standard FEN and UCI move notation:</p>
+      <pre>{
+  "title": "Scholar's Mate Finish",
+  "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+  "moves": ["h5f7"],
+  "theme": "Checkmate in 1"
+}</pre>
+      <ul>
+        <li><code>fen</code>: Standard Forsyth–Edwards Notation string for the starting position.</li>
+        <li><code>moves</code>: Array of UCI moves (e.g., <code>"h5f7"</code>, or <code>"e7e8q"</code> for pawn promotion).</li>
+      </ul>
+    </section>
+
+    <section id="deployment" class="card">
+      <h2>7. GitHub &amp; Mobile Setup</h2>
+      <ol>
+        <li><strong>GitHub Folder Structure:</strong> Place both <code>index.html</code> (your puzzle trainer) and <code>README.html</code> inside your repository's <code>puzzels/</code> directory.</li>
+        <li><strong>GitHub Pages / Mobile Browser:</strong> Enable GitHub Pages on your repository and open <code>https://&lt;username&gt;.github.io/&lt;repo&gt;/puzzels/</code> on your phone, then tap <strong>Add to Home Screen</strong> for a full-screen mobile app experience.</li>
+        <li><strong>Native Mobile Wrapper:</strong> Because all links use relative paths (<code>index.html</code> and <code>README.html</code>), dropping the <code>puzzels/</code> folder into Capacitor, Cordova, or an Android/iOS WebView works offline out of the box.</li>
+      </ol>
+    </section>
+
+    <div class="bottom-return">
+      <a href="index.html" class="btn-back">← Return to Puzzle Trainer</a>
+    </div>
+  </main>
+
+  <footer>
+    Chess Puzzle Trainer &amp; Tactical Repertoire &mdash; Offline Mobile &amp; Web Documentation
+  </footer>
+</body>
+</html>
