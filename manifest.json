@@ -1,0 +1,25 @@
+{
+  "name": "Coach Claude Chess Hub",
+  "short_name": "Chess Hub",
+  "description": "Structured chess lessons, tactics puzzles, game reviews, and club tournament tools.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#121316",
+  "theme_color": "#1e2026",
+  "icons": [
+    {
+      "src": "mylogo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "mylogo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
